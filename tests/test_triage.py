@@ -49,6 +49,12 @@ def test_ac4_eur_converted_before_limit(client):
     assert r.json()["amount_usd"] == 518.4
 
 
+def test_ac4_gbp_converted_before_limit(client):
+    r = client.post("/triage", json=refund(400, currency="GBP"))  # about $508
+    assert r.json()["route"] == "human_review"
+    assert r.json()["amount_usd"] == 508.0
+
+
 def test_ac4_eur_under_limit_after_conversion(client):
     r = client.post("/triage", json=refund(450, currency="EUR"))  # about $486
     assert r.json()["route"] == "auto_approve"

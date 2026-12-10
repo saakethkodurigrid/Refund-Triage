@@ -1,6 +1,7 @@
 """Client for Northwind's Orders API.
 
-AC-6: the Orders API can be slow. On timeout the caller routes the refund to human review.
+AC-6: the Orders API can be slow. One call, a 2 second timeout and no retries, so the
+worst case stays at 2 s. On timeout the caller routes the refund to human review.
 """
 
 import os
@@ -30,15 +31,12 @@ class HttpOrdersClient:
         self.base_url = base_url or os.environ["ORDERS_API_URL"]
 
     def get_order(self, order_id: str) -> Order:
-        for attempt in range(3):  # retry flaky calls
-            try:
-                response = httpx.get(
-                    f"{self.base_url}/orders/{order_id}", timeout=ORDERS_TIMEOUT_SECONDS
-                )
-                break
-            except httpx.TimeoutException as exc:
-                if attempt == 2:
-                    raise OrdersTimeout(order_id) from exc
+        try:
+            response = httpx.get(
+                f"{self.base_url}/orders/{order_id}", timeout=ORDERS_TIMEOUT_SECONDS
+            )
+        except httpx.TimeoutException as exc:
+            raise OrdersTimeout(order_id) from exc
         if response.status_code == 404:
             raise OrderNotFound(order_id)
         response.raise_for_status()
