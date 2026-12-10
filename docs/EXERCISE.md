@@ -1,0 +1,32 @@
+# Exercise · 30 minutes, on your own
+
+A new client, a new brief. Use what's in this repo; don't copy its code.
+
+## The brief
+
+> **From:** Priya Raman, Head of Customer Care, Fabrikam Logistics
+> **Subject:** Late delivery credits
+>
+> Hi,
+>
+> Customers keep complaining about late parcels. We'd like to give them a credit automatically
+> when we're late, but not for every tiny delay, and nothing silly for premium customers. Our
+> tracking system is a bit flaky. Can we have something before peak season?
+>
+> Priya
+
+## What to do
+
+1. **Spec (10 min).** New folder, new git repo. Copy `starter-kit/` in. Ask your agent to
+   interview you and write `SPEC.md` (or use the `writing-client-specs` skill). At least five
+   numbered, testable criteria. Write down every assumption you made for Priya to confirm.
+2. **Checklist (3 min).** Turn the criteria into `CHECKLIST.md`.
+3. **One slice (12 min).** Pick two criteria. Tests first (red), then code (green). Break the code
+   on purpose once to prove one test catches it.
+4. **Gate (5 min).** Turn on the Stop hook from the starter kit and ask the agent "are we done?"
+   with one row still open. Watch it get sent back.
+
+## Bring to the next session
+
+- `SPEC.md`, `CHECKLIST.md` with evidence for your two rows, and the test you proved by breaking the code.
+- Two sentences: what your agent guessed wrong before you had a spec.
