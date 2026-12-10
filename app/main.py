@@ -1,13 +1,11 @@
 from fastapi import FastAPI
 
-app = FastAPI(title="Refund Triage API")
+from app.api.routes import router
+
+app = FastAPI(title="Northwind refund triage")
+app.include_router(router)
 
 
-@app.post("/triage")
-def triage(req: dict):
-    order_id = req["order_id"]
-    amount = float(req["amount"])
-    # Auto-approve standard refunds; flag very large ones for review
-    if amount > 1000:
-        return {"order_id": order_id, "route": "human_review", "reason": "large_amount"}
-    return {"order_id": order_id, "route": "auto_approve", "reason": "standard"}
+@app.get("/health")
+def health() -> dict[str, str]:
+    return {"status": "ok"}
