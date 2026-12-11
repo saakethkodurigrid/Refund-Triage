@@ -19,7 +19,7 @@ Every step is a **git tag**, so you can check out any step and see exactly what 
 ```bash
 git clone https://github.com/saakethkodurigrid/Refund-Triage.git refund-triage && cd refund-triage
 uv sync
-uv run pytest -q          # 12 passed
+uv run pytest -q          # 20 passed
 claude                    # or: codex / opencode
 ```
 
@@ -71,6 +71,7 @@ legacy/              old code that's still live. Don't copy it.
 .claude/rules/          a rule that loads only for app/models.py
 .claude/agents/         the spec-reviewer subagent
 .claude/skills/         writing-client-specs, running-checks, release
+.github/workflows/ci.yml   the same checks on every push and PR, whichever agent wrote the code
 starter-kit/         templates to copy into your own project
 docs/                walkthrough, hooks guide, skills guide, exercise
 ```
@@ -87,4 +88,5 @@ it wasn't" moments.
   (copy or symlink the folders).
 - Hooks and `.claude/settings.json` are Claude Code features. With another agent, get the same
   guarantee from a git pre-commit hook or a CI job that runs `uv run pytest -q` and
-  `uv run python scripts/check_checklist.py`. See the last section of [HOOKS.md](docs/HOOKS.md).
+  `uv run python scripts/check_checklist.py`. This repo's CI job is
+  [.github/workflows/ci.yml](.github/workflows/ci.yml). See the last section of [HOOKS.md](docs/HOOKS.md).

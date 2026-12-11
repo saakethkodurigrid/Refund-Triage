@@ -17,13 +17,19 @@ A new client, a new brief. Use what's in this repo; don't copy its code.
 
 ## What to do
 
-1. **Spec (10 min).** New folder, new git repo. Copy `starter-kit/` in. Ask your agent to
+1. **Spec (10 min).** New folder, new git repo. Copy `starter-kit/` in. Then open
+   `.claude/settings.json` and cut the whole `"Stop": [ … ]` block out (keep it in a scratch
+   file; fix the trailing comma). The Stop hook is on as soon as it's in settings, and with no
+   tests yet it would send Claude back every time it stops to ask you a question. Ask your agent to
    interview you and write `SPEC.md` (or use the `writing-client-specs` skill). At least five
    numbered, testable criteria. Write down every assumption you made for Priya to confirm.
 2. **Checklist (3 min).** Turn the criteria into `CHECKLIST.md`.
 3. **One slice (12 min).** Pick two criteria. Tests first (red), then code (green). Break the code
    on purpose once to prove one test catches it.
-4. **Gate (5 min).** Turn on the Stop hook from the starter kit and ask the agent "are we done?"
+4. **Gate (5 min).** Turn on the Stop hook: paste the `"Stop"` block back into
+   `.claude/settings.json` (check it with `python3 -m json.tool .claude/settings.json`). If your
+   tests don't run with `uv run pytest`, change the command in `.claude/hooks/stop_gate.py`
+   first. Then ask the agent "are we done?"
    with one row still open. Watch it get sent back.
 
 ## Bring to the next session

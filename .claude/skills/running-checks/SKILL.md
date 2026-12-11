@@ -7,7 +7,7 @@ description: Runs every check in this repo (tests per criterion, typecheck, lint
    - for each AC in CHECKLIST.md: `uv run pytest -q -k ac<n>`
    - `uv run mypy app`
    - `uv run ruff check app tests`
-   - `python scripts/check_checklist.py`
+   - `uv run python scripts/check_checklist.py`
 2. Report a table: check, command, result. Quote the real output; never summarise a
    failure as a pass.
 3. If asked, update the Evidence column of CHECKLIST.md with
