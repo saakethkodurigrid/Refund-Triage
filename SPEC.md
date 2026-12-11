@@ -36,3 +36,10 @@ automatically; large or risky ones go to a returns agent.
 ## Open questions
 - Q1. Do flagged accounts skip the queue entirely, or go to a separate fraud queue?
 - Q2. Who changes the $500 limit, and how often?
+- Q3. When the Orders API is down (5xx) or returns bad data, or Finance's FX feed is slow or
+  down, should the refund go to human_review (like AC-6) or fail? Today the API returns 500.
+  Related: is AC-6's 2 s a hard total deadline? The client's timeout is per phase, so a server
+  that trickles bytes can take longer.
+- Q4. Zero or negative amounts: today they are auto-approved (UNDER_LIMIT). Reject, review or allow?
+- Q5. Invalid input (missing amount, a currency other than USD, EUR or GBP) returns FastAPI's
+  422 body, which docs/contract.md doesn't list. Add it to the contract, or map it to a 400 code?

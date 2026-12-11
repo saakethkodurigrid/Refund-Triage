@@ -3,6 +3,11 @@
 Short notes so the next chat (or the next engineer) can pick up without the old conversation.
 Newest first.
 
+- 11 Dec · Audit against what the repo teaches. Mutation-tested the suite: 4 breakages passed
+  all 12 tests. Added real-client tests (AC-3, AC-4, AC-6, AC-7), flagged + over limit (AC-7),
+  and the contract tests from PLAN.md step 6, so all 7 known breakages now fail a test (20 tests).
+  Release skill now has the staging load test for AC-5. Added CI (.github/workflows/ci.yml).
+  Spec gaps raised as Q3–Q5, not fixed in code. Force-push deny rules widened.
 - 11 Dec · Prepared for sharing: committed uv.lock (fresh clones get tested versions and a
   clean `git status`), real clone URL in README, checklist command is now `uv run python …`
   (stock macOS has no `python`). No behaviour change; all checks pass.
@@ -11,5 +16,5 @@ Newest first.
 - 11 Dec · SPEC.md drafted from Dana's email and the interview. Waiting for her sign-off on A1–A4.
 
 ## Next
-- Get Dana's answers to Q1 and Q2 in SPEC.md.
+- Get Dana's answers to Q1–Q5 in SPEC.md. Q3–Q5 change behaviour: add criteria, then tests.
 - Load test against staging before release (see .claude/skills/release).

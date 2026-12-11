@@ -5,8 +5,8 @@
 2. Run the test suite. Failures go back to Claude on stderr.
 3. Run the checklist gate (scripts/check_checklist.py).
 
-Claude Code overrides a Stop hook that blocks many times in a row with no tool call in
-between, so a broken check can't trap a session forever.
+Claude Code ends the turn after a Stop hook blocks 8 times in a row with no tool call
+in between, so a broken check can't trap a session forever.
 """
 
 import json
