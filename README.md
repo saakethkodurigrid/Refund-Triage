@@ -17,7 +17,7 @@ Every step is a **git tag**, so you can check out any step and see exactly what 
 - Git.
 
 ```bash
-git clone <this repo> refund-triage && cd refund-triage
+git clone https://github.com/saakethkodurigrid/Refund-Triage.git refund-triage && cd refund-triage
 uv sync
 uv run pytest -q          # 12 passed
 claude                    # or: codex / opencode
@@ -87,4 +87,4 @@ it wasn't" moments.
   (copy or symlink the folders).
 - Hooks and `.claude/settings.json` are Claude Code features. With another agent, get the same
   guarantee from a git pre-commit hook or a CI job that runs `uv run pytest -q` and
-  `python scripts/check_checklist.py`. See the last section of [HOOKS.md](docs/HOOKS.md).
+  `uv run python scripts/check_checklist.py`. See the last section of [HOOKS.md](docs/HOOKS.md).

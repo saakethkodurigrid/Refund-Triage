@@ -217,7 +217,7 @@ Always test a hook by piping JSON into it (step 2 above) before blaming Claude C
 ```bash
 # .git/hooks/pre-commit  (chmod +x): works with any agent, and with humans
 #!/bin/sh
-uv run pytest -q && python scripts/check_checklist.py
+uv run pytest -q && uv run python scripts/check_checklist.py
 ```
 
 and the same two commands as a required CI job on every pull request.

@@ -137,10 +137,10 @@ Work through CHECKLIST.md one row at a time. Run the check for that row, paste t
 and its result into Evidence, then mark it Done. Never mark a row Done without evidence.
 ```
 
-**4e · The checklist as a gate.** `python scripts/check_checklist.py` exits 2 while any row is
+**4e · The checklist as a gate.** `uv run python scripts/check_checklist.py` exits 2 while any row is
 open. In step 5 a Stop hook runs it automatically.
 
-**Check:** `uv run pytest -q` passes and `python scripts/check_checklist.py` prints *Checklist complete*.
+**Check:** `uv run pytest -q` passes and `uv run python scripts/check_checklist.py` prints *Checklist complete*.
 
 ---
 
