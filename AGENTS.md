@@ -8,7 +8,7 @@ Northwind Apparel's refund triage API. Read SPEC.md and CHECKLIST.md before chan
 - One test file: `uv run pytest tests/test_triage.py -q`
 - One criterion: `uv run pytest -q -k ac4`
 - Typecheck and lint: `uv run mypy app && uv run ruff check app tests`
-- Checklist gate: `python scripts/check_checklist.py`
+- Checklist gate: `uv run python scripts/check_checklist.py`
 
 ## Conventions
 - Every behaviour traces to an acceptance criterion in SPEC.md; tests are named `test_ac<n>_…`.
