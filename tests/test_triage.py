@@ -75,3 +75,9 @@ def test_ac7_flagged_account_goes_to_review(client):
     r = client.post("/triage", json=refund(40, order_id="ORD-2002"))
     assert r.json()["route"] == "human_review"
     assert r.json()["reason_code"] == "FLAGGED_ACCOUNT"
+
+
+def test_ac7_flagged_over_limit_is_still_flagged(client):
+    r = client.post("/triage", json=refund(620, order_id="ORD-2002"))
+    assert r.json()["route"] == "human_review"
+    assert r.json()["reason_code"] == "FLAGGED_ACCOUNT"

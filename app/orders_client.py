@@ -1,7 +1,10 @@
 """Client for Northwind's Orders API.
 
-AC-6: the Orders API can be slow. One call, a 2 second timeout and no retries, so the
-worst case stays at 2 s. On timeout the caller routes the refund to human review.
+AC-6: the Orders API can be slow. One call, a 2 second timeout and no retries, so a slow
+call can't be repeated. httpx applies the timeout to each phase (connect, then each read),
+so a server that trickles bytes can still take longer than 2 s in total; a hard total
+deadline is open question Q3 in SPEC.md. On timeout the caller routes the refund to human
+review.
 """
 
 import os

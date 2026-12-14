@@ -49,7 +49,7 @@ Hooks are registered in a settings file under `"hooks"`:
 
 | Event | Runs | Typical use |
 |---|---|---|
-| `SessionStart` | When a session starts, resumes or is compacted (matcher `startup`, `resume`, `clear`, `compact`) | Add context; re-inject rules after compaction |
+| `SessionStart` | When a session starts, resumes, is cleared, compacted or forked (matcher `startup`, `resume`, `clear`, `compact`, `fork`) | Add context; re-inject rules after compaction |
 | `UserPromptSubmit` | When you send a prompt | Add context, block prompts with secrets |
 | `PreToolUse` | Before a tool call | **Block** things: protected files, dangerous commands |
 | `PostToolUse` | After a tool call succeeds | Format, lint, log |
@@ -112,8 +112,8 @@ echo "exit=$?"      # expect exit=0
 **Step 3. Register it** in `.claude/settings.json` under `PreToolUse` with matcher `Edit|Write|MultiEdit`
 (see the anatomy above). Use `"$CLAUDE_PROJECT_DIR"` so the path works from any folder.
 
-**Step 4. Load it.** Start a new Claude Code session in the repo (hooks are read when a session
-starts), then run `/hooks` to see it listed.
+**Step 4. Load it.** Run `/hooks` to see it listed. Claude Code watches the settings files and
+normally picks up the change on its own; if the hook isn't listed, start a new session.
 
 **Step 5. Try to break it.** Ask Claude: "Add a comment to .env". You should see the edit blocked
 and Claude read your reason.
@@ -149,8 +149,9 @@ What you'll see:
 ● One row is still open. Running the timeout check for AC-6…
 ```
 
-Claude Code stops honouring a Stop hook that blocks many times in a row with no tool call in
-between, so a broken check can't trap a session. If you want only one push-back per turn, read
+Claude Code ends the turn after a Stop hook blocks 8 times in a row with no tool call in
+between (the count resets when Claude calls a tool; `CLAUDE_CODE_STOP_HOOK_BLOCK_CAP` changes
+the limit), so a broken check can't trap a session. If you want only one push-back per turn, read
 `stop_hook_active` from the input JSON and exit 0 when it's `true`.
 
 ### SessionStart (matcher `compact`) · `cat .claude/ALWAYS.md`: survive compaction
@@ -210,6 +211,11 @@ Always test a hook by piping JSON into it (step 2 above) before blaming Claude C
 - A hook on `Edit` doesn't stop Claude changing a file through a shell command. Add matching
   `permissions.deny` rules (this repo denies `Read(./.env)` and `Edit(./.env)`), and use the
   sandbox (`/sandbox`) for stronger isolation.
+- Bash deny rules match the command text from the start, with `*` as a wildcard. So
+  `Bash(git push --force *)` alone misses `git push origin main --force` and
+  `--force-with-lease`; this repo also denies `Bash(git push * --force*)` and friends. They
+  still can't catch every spelling (`git push origin +main` force-pushes too), so the real
+  guarantee is branch protection on the server.
 - Hooks run on your machine with your permissions. **Read the hooks in any repo you clone before
   you trust the folder**: a hook is code that runs automatically.
 - Hooks are a Claude Code feature. With Codex or OpenCode, get the same guarantee from git and CI:
@@ -220,4 +226,6 @@ Always test a hook by piping JSON into it (step 2 above) before blaming Claude C
 uv run pytest -q && uv run python scripts/check_checklist.py
 ```
 
-and the same two commands as a required CI job on every pull request.
+and the same two commands as a required CI job on every pull request. This repo's is
+[.github/workflows/ci.yml](../.github/workflows/ci.yml); make it a required check in the
+branch protection rules so a red run blocks the merge.

@@ -10,20 +10,43 @@ Every step is a **git tag**, so you can check out any step and see exactly what 
 > The code is deliberately small. The point is the files around the code: SPEC.md, CLAUDE.md,
 > AGENTS.md, PLAN.md, CHECKLIST.md, `.claude/settings.json`, the hooks and the skills.
 
-## Before you start
+## Start here
 
-- A coding agent: Claude Code (recommended for the hooks part), Codex or OpenCode.
-- Python 3.11+ and [uv](https://docs.astral.sh/uv/). No uv? `pip install fastapi httpx pydantic pytest mypy ruff` works too; replace `uv run` with nothing in the commands below.
-- Git.
+New to coding agents? Do these in order. You don't need to know FastAPI: the code is small,
+and the lessons are in the files around it.
+
+**1. Install four tools**, then check each one answers in a terminal:
+
+| Tool | Install | Check |
+|---|---|---|
+| Git | [git-scm.com/downloads](https://git-scm.com/downloads) | `git --version` |
+| Python 3.11 or newer | [python.org](https://www.python.org/downloads/) or your package manager | `python3 --version` |
+| uv (runs Python projects) | [docs.astral.sh/uv](https://docs.astral.sh/uv/getting-started/installation/) | `uv --version` |
+| Claude Code | [code.claude.com/docs/en/setup](https://code.claude.com/docs/en/setup) | `claude --version` |
+
+Codex or OpenCode work for most steps too. The hooks part (step 5) is Claude Code only.
+
+**2. Get the repo and check it works:**
 
 ```bash
 git clone https://github.com/saakethkodurigrid/Refund-Triage.git refund-triage && cd refund-triage
-uv sync
-uv run pytest -q          # 12 passed
-claude                    # or: codex / opencode
+uv sync                   # installs everything into .venv/ in this folder
+uv run pytest -q          # should end with: 20 passed
+claude                    # start Claude Code here (or: codex / opencode)
 ```
 
+**3. Learn the words (5 min):** [docs/GLOSSARY.md](docs/GLOSSARY.md) explains spec, acceptance
+criterion, hook, skill, subagent and the rest in one line each.
+
+**4. Go through the steps in order**, Step 0 to Step 9, with the
+[walkthrough](docs/WALKTHROUGH.md). Start a **new chat for each step**.
+
+**5. Then do the [exercise](docs/EXERCISE.md)**: a new brief, on your own, with the
+[starter kit](starter-kit/README.md).
+
 ## The steps
+
+Each step is a **git tag**: a saved snapshot of the repo. Moving between them:
 
 ```bash
 git tag                          # list the steps
@@ -31,6 +54,18 @@ git checkout step-4-checks       # jump to a step
 git diff step-3-plan step-4-checks --stat   # see what a step added
 git checkout main                # back to the finished version
 ```
+
+Things that look scary but are normal:
+- Git says **"You are in 'detached HEAD' state"** when you check out a tag. That just means
+  you're looking at a snapshot. Nothing is broken.
+- **The docs in your folder change with the step**, so at `step-0` you see step 0's walkthrough.
+  Keep the [walkthrough on GitHub](https://github.com/saakethkodurigrid/Refund-Triage/blob/main/docs/WALKTHROUGH.md)
+  open in your browser while you switch.
+- **Git won't switch because you changed files?** Run `git stash` to put your changes aside, then
+  switch. (`git stash pop` brings them back.) To throw them away: `git checkout -- .`
+- **Steps 0–4 have no hooks**, so Claude behaves differently there. That's the point: compare.
+- **Steps 0–8 print "1 warning"** after the tests. It's a notice from a library, not part of any
+  lesson. Ignore it.
 
 | Tag | Step | What it adds | Read |
 |---|---|---|---|
@@ -43,12 +78,15 @@ git checkout main                # back to the finished version
 | `step-6-review` | 6 · Review | `spec-reviewer` subagent, `REVIEW.md`, two fixes | [§6](docs/WALKTHROUGH.md#step-6-fresh-review) |
 | `step-7-skills` | 7 · Skills | Three skills in `.claude/skills/` | [§7](docs/WALKTHROUGH.md#step-7-skills) and **[SKILLS.md](docs/SKILLS.md)** |
 | `step-8-safe` | 8 · Tidy & safe | `PROGRESS.md`, security rules | [§8](docs/WALKTHROUGH.md#step-8-tidy-and-safe) |
+| `step-9-audit` | 9 · Test the tests | Tests that catch real breakages, contract tests, CI, new open questions | [§9](docs/WALKTHROUGH.md#step-9-test-the-tests-for-real) |
 
 ## Three ways to use this repo
 
 1. **Read it (20 min).** Walk the tags in order with `git diff`. Read the walkthrough section for each.
-2. **Replay it (60–90 min).** Start from `step-0-just-prompt` on a new branch and redo each step
-   yourself with your agent, using the prompts in the walkthrough. Compare your files with the tag.
+2. **Replay it (60–90 min).** Start your own branch from step 0
+   (`git switch -c my-replay step-0-just-prompt`) and redo each step yourself with your agent,
+   using the prompts in the walkthrough. Compare your files with the tag, e.g.
+   `git diff step-1-spec -- SPEC.md`.
 3. **Do the exercise (30 min).** A new client brief in [docs/EXERCISE.md](docs/EXERCISE.md): spec,
    checklist and one tested slice, on your own.
 
@@ -63,7 +101,7 @@ REVIEW.md            what the fresh-context review found
 AGENTS.md            notes for every agent (Codex, OpenCode, Cursor, Claude Code…)
 CLAUDE.md            @AGENTS.md + Claude-only notes
 app/                 the service (app/api/CLAUDE.md: notes for the API folder)
-tests/               one test per criterion (tests/CLAUDE.md: notes for tests)
+tests/               tests per criterion + contract tests (tests/CLAUDE.md: notes for tests)
 scripts/             check_checklist.py: the checklist gate
 legacy/              old code that's still live. Don't copy it.
 .claude/settings.json   deny rules + hook registrations   ← the guarantees
@@ -71,8 +109,9 @@ legacy/              old code that's still live. Don't copy it.
 .claude/rules/          a rule that loads only for app/models.py
 .claude/agents/         the spec-reviewer subagent
 .claude/skills/         writing-client-specs, running-checks, release
+.github/workflows/ci.yml   the same checks on every push and PR, whichever agent wrote the code
 starter-kit/         templates to copy into your own project
-docs/                walkthrough, hooks guide, skills guide, exercise
+docs/                walkthrough, glossary, hooks guide, skills guide, exercise
 ```
 
 ## Copy this into your own project
@@ -87,4 +126,5 @@ it wasn't" moments.
   (copy or symlink the folders).
 - Hooks and `.claude/settings.json` are Claude Code features. With another agent, get the same
   guarantee from a git pre-commit hook or a CI job that runs `uv run pytest -q` and
-  `uv run python scripts/check_checklist.py`. See the last section of [HOOKS.md](docs/HOOKS.md).
+  `uv run python scripts/check_checklist.py`. This repo's CI job is
+  [.github/workflows/ci.yml](.github/workflows/ci.yml). See the last section of [HOOKS.md](docs/HOOKS.md).
