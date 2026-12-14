@@ -6,6 +6,9 @@ OpenCode too unless a section says otherwise.
 
 Tip: start each step in a **new chat**. The files carry the memory, not the conversation.
 
+New to all this? Read the [glossary](GLOSSARY.md) first (5 minutes), and the "Start here"
+section of the [README](../README.md).
+
 ---
 
 ## Step 0: just prompt
@@ -231,3 +234,58 @@ Watch the `writing-client-specs` skill load, then its references, then the check
 - Text from tickets, web pages and client documents can contain instructions aimed at the
   agent. Treat it as data.
 - Client code and data only go into tools the client and Grid Dynamics have approved.
+
+---
+
+## Step 9: test the tests, for real
+
+`git checkout step-9-audit` · files: `tests/test_orders_client.py`, `tests/test_fx.py`,
+`tests/test_contract.py`, `SPEC.md` (Q3–Q5), `.github/workflows/ci.yml`
+
+**What broke:** at step 8 everything said "done". Every checklist row had evidence, the
+fresh review had passed, and all 12 tests were green. Then we broke the code on purpose, the
+way step 4c teaches, and four breakages still passed every test:
+- the Orders timeout changed from 2 s to 10 s (AC-6),
+- exchange rates hard-coded instead of read from Finance's feed (AC-4),
+- a flagged account with a $620 refund got `OVER_LIMIT` instead of `FLAGGED_ACCOUNT` (AC-7),
+- `/health` and the response shape no longer matched `docs/contract.md`.
+
+The tests only used fakes, so the real Orders and FX clients were never checked, and the
+contract tests in PLAN.md step 6 were never written. Even the retry bug that step 6 fixed
+could have come back unnoticed.
+
+**Lesson:** evidence only proves what the tests check. "All green" is not "correct".
+
+**Do (9a · find the holes):** in a new chat:
+
+```
+For each acceptance criterion in SPEC.md, make one small change to the code that should
+break it. Run the tests after each change, then undo it with git checkout -- app/.
+Give me a table: criterion, change, which test failed (or "none"). Don't commit anything.
+```
+
+**Do (9b · close them):** for every "none":
+
+```
+Write a test that fails on that change, named after its criterion. Use monkeypatch for the
+real clients; never call the real Orders API or FX feed. Then redo the table from 9a.
+```
+
+**Do (9c · spec gaps go to the client):** some holes aren't test gaps but spec gaps.
+
+```
+Read .claude/skills/writing-client-specs/references/question-bank.md. Which of those
+questions does SPEC.md leave unanswered? Add them under Open questions. Don't change the code.
+```
+
+That's where Q3–Q5 came from: what happens when Orders or the FX feed is down (today: a 500),
+zero or negative amounts (today: auto-approved) and invalid input (a 422 the contract doesn't
+list). Only Dana can decide those, so they wait in SPEC.md, not in code.
+
+**CI:** `.github/workflows/ci.yml` runs the same checks as the Stop hook on GitHub, for every
+change and once a week. That covers every agent and every person, and it catches a new library
+release that breaks the repo. See the Actions tab on GitHub.
+
+**Check:** `git diff step-8-safe step-9-audit --stat`. Then set `ORDERS_TIMEOUT_SECONDS = 10`
+in `app/orders_client.py`, run `uv run pytest -q`, and see `test_ac6_real_client_one_call_with_2s_timeout`
+fail. Undo with `git checkout -- app/`.

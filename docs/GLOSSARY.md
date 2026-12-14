@@ -1,0 +1,107 @@
+# Glossary
+
+Every term this repo uses, in one or two plain lines. In order of the steps where you first meet it.
+
+## Working with a coding agent
+
+| Term | Meaning |
+|---|---|
+| **Coding agent** | An AI that reads your files, runs commands and edits code for you, in a loop, until it thinks the task is done. Claude Code, Codex and OpenCode are coding agents. |
+| **Prompt** | What you type to the agent. |
+| **Chat / session** | One conversation with the agent. A new chat starts with an empty memory; only the files carry over. |
+| **Context** | Everything the agent can "see" right now: your prompts, the files it read, command output. It has a size limit. |
+| **Compaction** | When the context gets full, Claude Code summarises the old part to make room. Details said only in chat can be lost. |
+| **Slash command** | A command typed in the chat that starts with `/`, such as `/init`, `/hooks`, `/skills`, `/clear`. |
+| **Plan mode** | A mode (Shift+Tab in Claude Code) where the agent can read and propose but not change files. |
+
+## Step 1 · Spec
+
+| Term | Meaning |
+|---|---|
+| **Brief** | What the client sent. Usually short and vague (see `docs/client-email.md`). |
+| **Spec (SPEC.md)** | The brief turned into exact, checkable statements. It's the definition of "done". |
+| **Acceptance criterion (AC)** | One numbered rule in the spec that a test can pass or fail, e.g. *AC-1: over $500 goes to a person*. |
+| **EARS** | A sentence pattern for criteria: `WHEN … the system SHALL …`, `IF … THEN the system SHALL …`. It forces a trigger and a result. |
+| **Assumption** | A guess you had to make. Written down so the client can confirm or correct it. |
+| **Open question** | Something only the client can decide. The agent must not answer it for them. |
+
+## Step 2 · Notes for the agent
+
+| Term | Meaning |
+|---|---|
+| **AGENTS.md** | A short file of project facts every agent reads: commands, conventions, traps. |
+| **CLAUDE.md** | The same idea, for Claude Code. Here it just imports AGENTS.md (`@AGENTS.md`) plus a few Claude-only lines. |
+| **Folder notes** | A CLAUDE.md inside a folder (e.g. `tests/CLAUDE.md`). Loads only when the agent works in that folder. |
+| **Path rule** | A file in `.claude/rules/` that loads only when the agent touches matching files. |
+
+## Step 3 · Plan
+
+| Term | Meaning |
+|---|---|
+| **PLAN.md** | The build plan you approved, in small steps. Build one step per chat. |
+| **Contract** | The agreed shape of requests and responses (`docs/contract.md`). Other teams rely on it. |
+
+## Step 4 · Checks
+
+| Term | Meaning |
+|---|---|
+| **Test** | Code that runs your code and checks one exact result. `uv run pytest -q` runs them all. |
+| **Red, then green** | Write the test first and watch it fail (red), then write the code that makes it pass (green). |
+| **Fake** | A stand-in for a real system (here the Orders API and exchange-rate feed), so tests never touch the real thing. |
+| **CHECKLIST.md** | One row per criterion, with **evidence**: the command that was run and its result. |
+| **Gate** | A script that says "not done" (exit code 2) while any checklist row is open. |
+
+## Step 5 · Guarantees
+
+| Term | Meaning |
+|---|---|
+| **Suggestion vs guarantee** | CLAUDE.md is a suggestion: the model reads it and decides. A hook or deny rule is a guarantee: Claude Code enforces it every time. |
+| **Hook** | Your own script that Claude Code runs automatically at a fixed moment. See [HOOKS.md](HOOKS.md). |
+| **PreToolUse hook** | Runs *before* the agent uses a tool (e.g. edits a file). Can block it. |
+| **PostToolUse hook** | Runs *after* a tool call. Used for tidying, e.g. formatting the edited file. |
+| **Stop hook** | Runs when the agent tries to say it's finished. Can send it back to work (here: until tests pass and the checklist is done). |
+| **SessionStart hook** | Runs when a session starts or is compacted. Here it re-adds key rules after compaction. |
+| **Exit code 2** | How a hook says "block". Whatever it prints to stderr is shown to the agent as the reason. |
+| **Deny rule** | A line in `.claude/settings.json` (`permissions.deny`) that forbids an action outright, e.g. reading `.env`. |
+| **`.claude/settings.json`** | The project's Claude Code settings, shared through git: deny rules and hook registrations. |
+
+## Step 6 · Review
+
+| Term | Meaning |
+|---|---|
+| **Subagent** | A helper agent with its own, empty context. Defined in `.claude/agents/`. |
+| **Fresh-context review** | A subagent reviews the work without having seen the conversation that produced it, so it judges the code, not the story. |
+
+## Step 7 · Skills
+
+| Term | Meaning |
+|---|---|
+| **Skill** | A folder with a `SKILL.md`: a written procedure the agent loads only when the task matches. See [SKILLS.md](SKILLS.md). |
+| **Progressive disclosure** | Only the skill's one-line description is always loaded; the steps, references and scripts load only when needed. |
+
+## Step 8 · Tidy and safe
+
+| Term | Meaning |
+|---|---|
+| **PROGRESS.md** | Hand-over notes between chats: what was done, decided, and what's next. |
+| **`.env`** | A file of secrets (URLs, keys). Never committed, never read by the agent. `.env.example` shows its shape. |
+| **Sandbox endpoint** | A test copy of a real system, safe to call. Never point an agent at production. |
+| **Prompt injection** | Instructions hidden in data (a ticket, a web page) that try to steer the agent. Treat such text as data. |
+
+## Step 9 · Test the tests
+
+| Term | Meaning |
+|---|---|
+| **Mutation testing** | Break the code on purpose and check a test fails. If none fails, the tests weren't checking that. |
+| **CI** | Continuous integration: a server (here GitHub Actions) runs the same checks on every change. |
+
+## Tools and code words
+
+| Term | Meaning |
+|---|---|
+| **git tag** | A named snapshot of the repo. Each step here is one (`git checkout step-4-checks`). |
+| **uv** | A tool that installs a Python project's dependencies and runs its commands (`uv sync`, `uv run …`). |
+| **pytest / mypy / ruff** | Python's test runner / type checker / linter and formatter. |
+| **FastAPI** | The Python web framework the service is written in. You don't need to know it for the lessons. |
+| **p95** | 95th-percentile response time: 95% of requests are at least this fast. |
+| **400 / 404 / 422 / 500** | HTTP status codes: bad request / not found / invalid input / server error. |

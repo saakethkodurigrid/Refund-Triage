@@ -3,6 +3,12 @@
 Short notes so the next chat (or the next engineer) can pick up without the old conversation.
 Newest first.
 
+- 14 Dec · Made beginner-ready. uv.lock is no longer tracked (now gitignored): older step
+  tags don't have it, so `uv run` at a tag created one and `git checkout main` then aborted.
+  The weekly CI run catches dependency breakage instead. Added a README "Start here" section,
+  docs/GLOSSARY.md and walkthrough Step 9 (tag `step-9-audit`). Starter-kit: generic ALWAYS.md,
+  PROGRESS template, a copy command that never overwrites, and Stop-hook advice. Silenced
+  Starlette's test-client deprecation warning.
 - 11 Dec · Audit against what the repo teaches. Mutation-tested the suite: 4 breakages passed
   all 12 tests. Added real-client tests (AC-3, AC-4, AC-6, AC-7), flagged + over limit (AC-7),
   and the contract tests from PLAN.md step 6, so all 7 known breakages now fail a test (20 tests).

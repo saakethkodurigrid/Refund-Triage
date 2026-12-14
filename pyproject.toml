@@ -18,6 +18,9 @@ dev = [
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# Starlette's notice about its test client is not part of any lesson; hide it so learners
+# see a clean "N passed".
+filterwarnings = ["ignore:Using `httpx` with `starlette.testclient`"]
 
 [tool.mypy]
 ignore_missing_imports = true

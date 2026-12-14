@@ -17,10 +17,11 @@ A new client, a new brief. Use what's in this repo; don't copy its code.
 
 ## What to do
 
-1. **Spec (10 min).** New folder, new git repo. Copy `starter-kit/` in. Then open
-   `.claude/settings.json` and cut the whole `"Stop": [ … ]` block out (keep it in a scratch
-   file; fix the trailing comma). The Stop hook is on as soon as it's in settings, and with no
-   tests yet it would send Claude back every time it stops to ask you a question. Ask your agent to
+1. **Spec (10 min).** New folder, new git repo (`mkdir late-credits && cd late-credits && git init`).
+   Copy the starter kit in with the commands in [starter-kit/README.md](../starter-kit/README.md).
+   Then open `.claude/settings.json` and cut the whole `"Stop": [ … ]` block out (keep it in a
+   scratch file). The Stop hook is on as soon as it's in settings, and with no tests yet it would
+   send Claude back every time it stops to ask you a question. Ask your agent to
    interview you and write `SPEC.md` (or use the `writing-client-specs` skill). At least five
    numbered, testable criteria. Write down every assumption you made for Priya to confirm.
 2. **Checklist (3 min).** Turn the criteria into `CHECKLIST.md`.
