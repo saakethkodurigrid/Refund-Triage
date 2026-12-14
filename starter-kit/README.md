@@ -17,7 +17,7 @@ mv -n CLAUDE.template.md CLAUDE.md
 mv -n SPEC.template.md SPEC.md
 mv -n CHECKLIST.template.md CHECKLIST.md
 mv -n PROGRESS.template.md PROGRESS.md
-ls *.template.md 2>/dev/null   # anything listed here: you already had that file
+ls | grep template     # prints nothing = all good; a name here = you already had that file
 ```
 
 - **A `*.template.md` file is still there?** You already had `AGENTS.md`, `CLAUDE.md` or

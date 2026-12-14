@@ -64,6 +64,8 @@ Things that look scary but are normal:
 - **Git won't switch because you changed files?** Run `git stash` to put your changes aside, then
   switch. (`git stash pop` brings them back.) To throw them away: `git checkout -- .`
 - **Steps 0–4 have no hooks**, so Claude behaves differently there. That's the point: compare.
+- **Steps 0–8 print "1 warning"** after the tests. It's a notice from a library, not part of any
+  lesson. Ignore it.
 
 | Tag | Step | What it adds | Read |
 |---|---|---|---|
