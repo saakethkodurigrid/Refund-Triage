@@ -35,6 +35,9 @@ pytest_cmd = (
     else [sys.executable, "-m", "pytest", "-q", "-p", "no:warnings"]
 )
 tests = subprocess.run(pytest_cmd, cwd=project, capture_output=True, text=True)
+if tests.returncode == 5:  # pytest's code for "no tests were collected"
+    print("Not done: no tests found yet. Write a test first.", file=sys.stderr)
+    sys.exit(2)
 if tests.returncode != 0:
     tail = "\n".join((tests.stdout + tests.stderr).strip().splitlines()[-25:])
     print("Not done: the test suite fails.\n" + tail, file=sys.stderr)

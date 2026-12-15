@@ -24,7 +24,7 @@ automatically; large or risky ones go to a returns agent.
 - AC-1. WHEN a refund exceeds $500, the API SHALL set route to human_review with reason OVER_LIMIT.
 - AC-2. IF order_id is missing or empty, THEN the API SHALL return 400 with code MISSING_ORDER_ID.
 - AC-3. IF the order doesn't exist, THEN the API SHALL return 404 with code ORDER_NOT_FOUND.
-- AC-4. WHEN a refund is in EUR or GBP, the API SHALL convert it to USD before the AC-1 check.
+- AC-4. WHEN a refund is in EUR or GBP, the API SHALL convert it to USD at the FX feed's rate before the AC-1 check (e.g. €480 at a rate of 1.08 = $518.40, which goes to human_review).
 - AC-5. The API SHALL respond within 800 ms for 95% of requests.
 - AC-6. IF the Orders API takes over 2 s, THEN the API SHALL route to human_review with reason ORDERS_TIMEOUT.
 - AC-7. WHEN the customer's account is flagged, the API SHALL route to human_review with reason FLAGGED_ACCOUNT.

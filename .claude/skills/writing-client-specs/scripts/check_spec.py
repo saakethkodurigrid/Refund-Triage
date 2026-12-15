@@ -1,6 +1,7 @@
-"""Check a SPEC.md: required sections present, every criterion testable in EARS form.
+"""Check a SPEC.md: no template placeholders left, required sections present, every
+criterion testable in EARS form.
 
-Usage: python check_spec.py SPEC.md      Exit 0 = pass, 1 = problems (listed on stdout).
+Usage: python3 check_spec.py SPEC.md      Exit 0 = pass, 1 = problems (listed on stdout).
 """
 
 import re
@@ -19,6 +20,16 @@ VAGUE = ["properly", "quickly", "user-friendly", "robust", "handle", "support", 
 
 text = Path(sys.argv[1] if len(sys.argv) > 1 else "SPEC.md").read_text()
 problems = []
+
+# Template placeholders look like <trigger> or <…>. Not placeholders: "x < 5 and y > 3",
+# and Markdown autolinks such as <https://example.com> or <dana@example.com>.
+LINK = re.compile(r"[A-Za-z][A-Za-z0-9+.-]*:\S+|[^\s@]+@[^\s@]+")
+placeholders = [
+    p for p in re.findall(r"<(?:…|[A-Za-z][^<>\n]*)>", text) if not LINK.fullmatch(p[1:-1])
+]
+if placeholders:
+    shown = ", ".join(dict.fromkeys(placeholders[:5]))
+    problems.append(f"{len(placeholders)} template placeholder(s) still to fill in, e.g. {shown}")
 
 headings = [h.strip() for h in re.findall(r"^## (.+)$", text, flags=re.M)]
 for section in REQUIRED:

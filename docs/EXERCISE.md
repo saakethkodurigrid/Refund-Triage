@@ -19,19 +19,27 @@ A new client, a new brief. Use what's in this repo; don't copy its code.
 
 1. **Spec (10 min).** New folder, new git repo (`mkdir late-credits && cd late-credits && git init`).
    Copy the starter kit in with the commands in [starter-kit/README.md](../starter-kit/README.md).
-   Then open `.claude/settings.json` and cut the whole `"Stop": [ … ]` block out (keep it in a
-   scratch file). The Stop hook is on as soon as it's in settings, and with no tests yet it would
+   Then open `.claude/settings.json` and cut the `"Stop"` block out: everything from
+   `"Stop": [` down to the `],` that closes it, **comma included**. Keep it in a scratch file.
+   Check the file still parses with `python3 -m json.tool .claude/settings.json` (it prints the
+   settings back; an error means a comma or bracket is wrong, and then no hooks load at all).
+   The Stop hook is on as soon as it's in settings, and with no tests yet it would
    send Claude back every time it stops to ask you a question. Ask your agent to
    interview you and write `SPEC.md` (or use the `writing-client-specs` skill). At least five
    numbered, testable criteria. Write down every assumption you made for Priya to confirm.
 2. **Checklist (3 min).** Turn the criteria into `CHECKLIST.md`.
 3. **One slice (12 min).** Pick two criteria. Tests first (red), then code (green). Break the code
-   on purpose once to prove one test catches it.
+   on purpose once to prove one test catches it. If you build it in Python and the folder has
+   no Python project yet, set one up first:
+   `uv init --bare && uv add --dev pytest` (creates `pyproject.toml` and installs pytest).
 4. **Gate (5 min).** Turn on the Stop hook: paste the `"Stop"` block back into
-   `.claude/settings.json` (check it with `python3 -m json.tool .claude/settings.json`). If your
+   `.claude/settings.json`, with its comma, just before `"SessionStart"` (check it with
+   `python3 -m json.tool .claude/settings.json`). If your
    tests don't run with `uv run pytest`, change the command in `.claude/hooks/stop_gate.py`
-   first. Then ask the agent "are we done?"
-   with one row still open. Watch it get sent back.
+   first. **Don't commit yet:** the gate only checks when something in the folder has changed
+   (`git status` isn't clean). With everything committed it assumes Claude was only answering a
+   question and lets it stop ([HOOKS.md §3](HOOKS.md#3-the-four-hooks-in-this-repo)).
+   Then ask the agent "are we done?" with one row still open. Watch it get sent back.
 
 ## Bring to the next session
 

@@ -14,6 +14,6 @@ description: Turns a client brief, email or call notes into SPEC.md with testabl
    Acceptance criteria, Non-functional, Open questions.
 4. Write each acceptance criterion as `AC-<n>. WHEN/IF/WHILE/WHERE … the <system> SHALL …`,
    with one number or exact value a test can check (references/ears-patterns.md).
-5. Run `python ${CLAUDE_SKILL_DIR}/scripts/check_spec.py SPEC.md`.
+5. Run `python3 ${CLAUDE_SKILL_DIR}/scripts/check_spec.py SPEC.md`.
    Fix everything it reports and run it again. Finish only when it passes.
 6. Tell the user which assumptions and open questions need the client's answer.

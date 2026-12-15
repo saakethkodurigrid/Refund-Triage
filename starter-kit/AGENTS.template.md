@@ -7,7 +7,7 @@
 - All tests: `<…>`
 - One test file: `<…>`
 - Typecheck and lint: `<…>`
-- Checklist gate: `python scripts/check_checklist.py`
+- Checklist gate: `python3 scripts/check_checklist.py`
 
 ## Conventions
 - <Decisions that aren't visible in the code, e.g. "all model calls go through app/gateway.py".>
