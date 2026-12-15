@@ -21,9 +21,11 @@ What most people do:
 Build me a refund triage API for Northwind returns
 ```
 
-Look at `app/main.py` and `tests/test_main.py`. It runs and "all tests pass". Now read
-`docs/client-email.md` from a later tag (`git show step-1-spec:docs/client-email.md`) and ask:
-does it send a $620 refund to a person? Does a missing order_id return 400? Does it convert EUR?
+Look at `app/main.py` and `tests/test_main.py`. It runs and "all tests pass". Now read what
+the client actually wanted. The email is vague ("big ones should get a human look"); the exact
+rules came out of the interview and are in the spec from a later tag:
+`git show step-1-spec:SPEC.md`. Then ask of the step-0 code: does it send a $620 refund to a
+person (AC-1)? Does a missing order_id return 400 (AC-2)? Does it convert EUR (AC-4)?
 It doesn't, because nobody told it. The one test only checks for a 200.
 
 **Lesson:** the agent filled every gap with a guess. Reasonable, but not the client's.
@@ -41,7 +43,25 @@ Read docs/client-email.md. Interview me until you could write the spec.
 Ask one question at a time, with options and your recommendation. Then write SPEC.md.
 ```
 
-Answer the questions. Then read `SPEC.md` and check:
+Answer the questions. You play Dana, the client. What she can tell you for sure:
+
+> - Over **$500** goes to a person.
+> - Refunds come in USD, **EUR and GBP**.
+> - Some customer accounts are **flagged**; those need a person.
+> - No order_id → **400**. An order that doesn't exist → **404**.
+> - If the Orders system takes more than **2 seconds**, send the refund to a person.
+> - Answer within **800 ms** for 95% of requests.
+
+What she isn't sure of. If Claude asks, say "probably, but let me check" so these become
+**assumptions** for her to confirm (A1–A4 in the repo's spec):
+
+> - Whether the $500 limit applies after converting EUR and GBP to USD.
+> - Whether exchange rates come from Finance's daily feed.
+> - Whether a flagged account goes to a person whatever the amount.
+> - Whether "before the January sale" means production by 2 January, at up to 10,000 requests a day.
+
+Anything else: "I don't know yet". That becomes an open question.
+Your spec won't match the repo's word for word; the numbers should. Then read `SPEC.md` and check:
 - **Assumptions** are your guesses, written down to confirm with the client.
 - **Acceptance criteria** are numbered (`AC-1`…) and each one is testable: a script could say pass or fail.
 - **Out of scope** is explicit.
@@ -75,7 +95,8 @@ See `.claude/skills/writing-client-specs/references/ears-patterns.md` (from step
    touches `app/models.py` (its `paths:` filter).
 
 **Check:** in Claude Code run `/context` and look under *Memory files*: CLAUDE.md is listed.
-Open a file in `tests/` and you'll see `tests/CLAUDE.md` load.
+Then ask Claude to read `tests/test_triage.py` and run `/context` again: `tests/CLAUDE.md` is
+now listed too. (Opening the file in your own editor doesn't count; Claude has to read it.)
 
 ---
 
@@ -170,9 +191,13 @@ This repo has:
 2. Lock the tests once you've reviewed them: `touch .claude/LOCK_TESTS`. Ask Claude to edit a
    test. It's blocked, and told to fix the code instead.
 3. Break the code (`REVIEW_LIMIT_USD = 5000`) and ask Claude "are we done?". The Stop hook sends
-   it back with the failing test.
+   it back with the failing test. Undo it with `git checkout -- app/`.
+4. Unlock the tests before you move on: `rm .claude/LOCK_TESTS`. The lock file is ignored by
+   git, so it stays put when you check out the next tag, and it would block the tests Claude
+   writes in step 9.
 
-**Check:** `/hooks` in Claude Code lists four hooks.
+**Check:** `/hooks` in Claude Code lists four hooks (three scripts in `.claude/hooks/` and one
+`cat` command).
 
 ---
 
@@ -183,9 +208,14 @@ This repo has:
 **Do:**
 
 ```
-Use the spec-reviewer subagent to review this branch against SPEC.md and CHECKLIST.md.
+Use the spec-reviewer subagent to review the changes since step-5-guarantees
+(git diff step-5-guarantees...HEAD) against SPEC.md and CHECKLIST.md.
 Report gaps that affect correctness. Skip style.
 ```
+
+(You're on a tag, not a branch, so "review this branch" would compare the tag with `main` and
+find nothing. Name the starting point instead.) At this tag the fixes are already in, so expect
+the reviewer to confirm that the two gaps below are closed.
 
 The reviewer runs in its own context and hasn't seen the reasoning behind the code. In this repo
 it found two real gaps (see `REVIEW.md`): GBP had no test, and the Orders client retried 3 times
@@ -209,10 +239,12 @@ Three skills:
 **Do:** read **[SKILLS.md](SKILLS.md)**, then type `/skills` to see them, and try:
 
 ```
-Here's a new brief from a client: <paste>. Write the spec.
+Here's a new brief from a client: the brief in docs/EXERCISE.md. Write the spec to
+SPEC-late-credits.md, not SPEC.md, and run the check script on SPEC-late-credits.md.
 ```
 
 Watch the `writing-client-specs` skill load, then its references, then the check script.
+Afterwards, delete the practice spec: `rm SPEC-late-credits.md`.
 
 ---
 

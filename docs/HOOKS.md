@@ -109,6 +109,20 @@ echo '{"tool_name":"Edit","tool_input":{"file_path":"/repo/app/main.py"}}' | pyt
 echo "exit=$?"      # expect exit=0
 ```
 
+These `/repo/…` paths suit `protect_env.py`, which only looks at the end of the file name. The
+repo's own `protect_files.py` (§3) ignores files outside the project, so `/repo/.env` gives
+exit 0 there. Test it with paths inside this repo instead:
+
+```bash
+echo '{"tool_name":"Edit","tool_input":{"file_path":".env"}}' | python3 .claude/hooks/protect_files.py
+echo "exit=$?"      # expect "Blocked" and exit=2
+
+touch .claude/LOCK_TESTS
+echo '{"tool_name":"Edit","tool_input":{"file_path":"tests/test_triage.py"}}' | python3 .claude/hooks/protect_files.py
+echo "exit=$?"      # expect "Blocked: tests are locked" and exit=2
+rm .claude/LOCK_TESTS
+```
+
 **Step 3. Register it** in `.claude/settings.json` under `PreToolUse` with matcher `Edit|Write|MultiEdit`
 (see the anatomy above). Use `"$CLAUDE_PROJECT_DIR"` so the path works from any folder.
 
@@ -118,14 +132,21 @@ normally picks up the change on its own; if the hook isn't listed, start a new s
 **Step 5. Try to break it.** Ask Claude: "Add a comment to .env". You should see the edit blocked
 and Claude read your reason.
 
-**Step 6. Commit** `.claude/settings.json` and `.claude/hooks/` so the whole team gets it.
+**Step 6. Commit** `.claude/settings.json` and `.claude/hooks/` so the whole team gets it. Do
+this in your own project. In this training repo you're on a tag, not a branch, so a commit
+there is left behind at the next `git checkout`. Either skip the commit, or run
+`git switch -c my-hooks` first.
 
 ---
 
 ## 3. The four hooks in this repo
 
+Three are Python scripts in `.claude/hooks/`. The fourth is a one-line `cat` command written
+straight into `.claude/settings.json`.
+
 ### PreToolUse · `protect_files.py`: block before it happens
-- Always blocks edits to `.env`.
+- Always blocks edits to `.env` and `.env.*` files (such as `.env.local`). `.env.example` is
+  allowed: it lists the setting names, not the secrets.
 - Blocks edits under `tests/` while `.claude/LOCK_TESTS` exists.
 
 The workflow this enables: write and review the tests in one chat, then `touch .claude/LOCK_TESTS`
@@ -133,7 +154,9 @@ and build against them in the next chat. The agent can't make tests pass by chan
 `rm .claude/LOCK_TESTS` to unlock.
 
 ### PostToolUse · `format_after_edit.py`: housekeeping after every edit
-Runs `ruff format` on any edited `.py` file. Always exits 0: formatting is never a reason to block.
+Runs `ruff format` on any edited `.py` file. It never exits 2: formatting is never a reason to
+block. If neither ruff nor uv is installed it exits 1, so you see "Not formatted" while the edit
+still goes ahead.
 
 ### Stop · `stop_gate.py`: no "done" without proof
 When Claude tries to finish:

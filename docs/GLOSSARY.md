@@ -21,7 +21,7 @@ Every term this repo uses, in one or two plain lines. In order of the steps wher
 | **Brief** | What the client sent. Usually short and vague (see `docs/client-email.md`). |
 | **Spec (SPEC.md)** | The brief turned into exact, checkable statements. It's the definition of "done". |
 | **Acceptance criterion (AC)** | One numbered rule in the spec that a test can pass or fail, e.g. *AC-1: over $500 goes to a person*. |
-| **EARS** | A sentence pattern for criteria: `WHEN … the system SHALL …`, `IF … THEN the system SHALL …`. It forces a trigger and a result. |
+| **EARS** | A sentence pattern for criteria: `WHEN … the <system> SHALL …`, `IF … THEN the <system> SHALL …` (in this repo, `<system>` is "the API"). It forces a trigger and a result. |
 | **Assumption** | A guess you had to make. Written down so the client can confirm or correct it. |
 | **Open question** | Something only the client can decide. The agent must not answer it for them. |
 
@@ -105,3 +105,39 @@ Every term this repo uses, in one or two plain lines. In order of the steps wher
 | **FastAPI** | The Python web framework the service is written in. You don't need to know it for the lessons. |
 | **p95** | 95th-percentile response time: 95% of requests are at least this fast. |
 | **400 / 404 / 422 / 500** | HTTP status codes: bad request / not found / invalid input / server error. |
+| **FX / FX feed** | FX = foreign exchange (currency conversion). The FX feed is Finance's daily list of exchange rates; `app/fx.py` reads it. |
+| **Reason code** | The short label the API returns with a decision, e.g. `OVER_LIMIT` or `FLAGGED_ACCOUNT`, so people can see *why*. |
+| **Edge case** | An input at or just past a limit (exactly $500, an empty order_id) where bugs like to hide. |
+| **Staging** | A copy of production used for testing before release. |
+| **monkeypatch** | A pytest helper that swaps out a function or value for one test only, e.g. to replace the real Orders client with a fake. |
+| **Regex** | Regular expression: a small pattern language for matching text. `Edit\|Write` means "Edit or Write". |
+| **stdin / stdout / stderr** | A program's three standard streams: input it reads, normal output, and error output. Hooks read JSON on stdin and give reasons on stderr. |
+| **Symlink** | A file that points to another file, like a shortcut. |
+| **Frontmatter** | The block between `---` lines at the top of a Markdown file, holding settings such as a skill's `name` and `description`. |
+| **FDE** | Forward-deployed engineer: an engineer who works directly with a client's team on their problem. |
+| **SDLC** | Software development life cycle: spec, plan, build, test, review, release. |
+
+## Claude Code words
+
+| Term | Meaning |
+|---|---|
+| **Tool / tool name** | An action the agent can take. Claude Code's tools have names such as `Read`, `Edit`, `Write`, `MultiEdit` (several edits to one file) and `Bash` (run a shell command). Hooks match on these names. |
+| **Matcher** | The part of a hook's settings that says which tools it applies to, e.g. `"matcher": "Edit\|Write\|MultiEdit"`. It's a regex. |
+| **`$CLAUDE_PROJECT_DIR`** | A variable Claude Code sets to your project's folder, so a hook command finds its script whatever folder Claude is in. |
+| **`/context`** | Shows what's in the context right now. Its *Memory files* list shows which CLAUDE.md and AGENTS.md files are loaded. |
+| **Memory files** | Claude Code's name for the instruction files it loads automatically: CLAUDE.md files and what they import. |
+| **`/code-review`** | A built-in command that reviews your current changes for bugs. |
+| **`/sandbox`** | Turns on Claude Code's sandbox, which limits what files and network the agent's shell commands can reach. |
+| **MCP / `/mcp`** | Model Context Protocol: a standard way to plug outside tools and data (a database, a ticket system) into an agent. `/mcp` lists the ones connected. |
+| **Plugin** | A bundle of skills, hooks, subagents and commands you can install into Claude Code in one go. |
+| **Agent Skills format** | The open folder layout for skills (`SKILL.md` plus optional `references/` and `scripts/`) that several coding agents understand. |
+
+## Git words
+
+| Term | Meaning |
+|---|---|
+| **Branch** | A named line of work. `git switch -c my-branch` creates one and moves you onto it. A tag is a fixed snapshot; a branch moves as you commit. |
+| **Pull request (PR)** | A request, on GitHub, to merge your branch into `main`. Others review it and CI runs on it first. |
+| **Branch protection** | A GitHub setting that stops changes reaching `main` unless, for example, CI passes and someone approved. |
+| **Force-push** | `git push --force`: overwrites the shared history on the server. It can destroy other people's work, so this repo denies it. |
+| **Git pre-commit hook** | A script *git* runs before each commit. Not the same thing as a Claude Code hook, which Claude Code runs around the agent's actions. |

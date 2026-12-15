@@ -3,6 +3,12 @@
 Short notes so the next chat (or the next engineer) can pick up without the old conversation.
 Newest first.
 
+- 15 Dec · Fixed a beginner dry run's findings. Docs: Stop-gate and comma advice in the exercise
+  and starter kit, replay mode stays on its branch, Dana's interview answers in step 1, LOCK_TESTS
+  undo in step 5, step-6 review diff and step-7 brief made runnable, glossary extended. Hooks and
+  skill (both copies): check_spec.py fails on `<…>` placeholders, `.env.example` is editable,
+  stop_gate says "no tests found yet", format_after_edit says when it can't format. AC-4 now
+  names a value. No app or test change.
 - 14 Dec · Made beginner-ready. uv.lock is no longer tracked (now gitignored): older step
   tags don't have it, so `uv run` at a tag created one and `git checkout main` then aborted.
   The weekly CI run catches dependency breakage instead. Added a README "Start here" section,

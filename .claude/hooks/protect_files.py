@@ -1,6 +1,7 @@
 """PreToolUse hook: runs BEFORE every Edit/Write. Exit 2 blocks the edit.
 
-- Always blocks edits to .env files.
+- Always blocks edits to .env and .env.* files, except .env.example (it holds no secrets,
+  only the names of the settings, and is meant to be edited).
 - Blocks edits under tests/ while the file .claude/LOCK_TESTS exists. Workflow: write and
   review the tests in one chat, then `touch .claude/LOCK_TESTS` and build against them in
   the next chat. `rm .claude/LOCK_TESTS` to unlock.
@@ -34,7 +35,8 @@ try:
 except ValueError:
     sys.exit(0)  # outside the project: not this hook's business
 
-if rel == ".env" or rel.endswith("/.env") or rel.startswith(".env."):
+is_env = rel == ".env" or rel.endswith("/.env") or rel.startswith(".env.")
+if is_env and rel != ".env.example":
     print(f"Blocked: {rel} holds secrets and is never edited by an agent.", file=sys.stderr)
     sys.exit(2)
 

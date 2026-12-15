@@ -39,7 +39,7 @@ ls | grep template     # prints nothing = all good; a name here = you already ha
 | `CHECKLIST.md` | One row per acceptance criterion |
 | `PROGRESS.md` | One line per finished chat: what was done, what was decided, what's next |
 | `scripts/check_checklist.py` | Works as is if your rows start with `| AC-` |
-| `.claude/settings.json` | Deny rules and the four hooks (see below before you start) |
+| `.claude/settings.json` | Deny rules and the four hooks: three scripts plus one `cat` command (see below before you start) |
 | `.claude/hooks/` | `protect_files.py`, `format_after_edit.py`, `stop_gate.py`. Read [../docs/HOOKS.md](../docs/HOOKS.md) first |
 | `.claude/ALWAYS.md` | Four or five rules to re-inject after compaction. Replace the `<…>` lines with yours |
 | `.claude/skills/writing-client-specs/` | Works as is |
@@ -52,11 +52,15 @@ something in the folder has changed, it won't let Claude finish until the tests 
 CHECKLIST.md row is Done. That's the point, but on day one there are no tests and every row is
 open, so it would send Claude back every time it stops, even to ask you a question.
 
-- **Turn it on once you have tests.** Until then, cut the `"Stop": [ … ]` block out of
-  `.claude/settings.json` and keep it somewhere; paste it back later. Check the file with
-  `python3 -m json.tool .claude/settings.json`.
-- **Not Python with uv?** Change the `pytest_cmd` line in `stop_gate.py`
-  (`uv run pytest -q`) to your test command, e.g. `["npm", "test"]`. `format_after_edit.py` only touches `.py`
-  files, so it does nothing in other languages.
+- **Turn it on once you have tests.** Until then, cut the `"Stop"` block out of
+  `.claude/settings.json`: everything from `"Stop": [` down to the `],` that closes it, **comma
+  included**. Keep it somewhere and paste it back later, comma and all, just before
+  `"SessionStart"`. Each time, check the file with `python3 -m json.tool .claude/settings.json`:
+  if it prints an error, no hooks load.
+- **Not Python with uv?** In `stop_gate.py`, replace the whole `pytest_cmd = ( … )` block
+  (five lines) with your test command, e.g. `pytest_cmd = ["npm", "test"]`.
+  `format_after_edit.py` only touches `.py` files, so it does nothing in other languages.
+- **The gate skips its checks when `git status` is clean**, because it assumes Claude was only
+  answering a question. To see it work, leave a change uncommitted.
 
 If you only do three things: a short AGENTS.md, a SPEC.md with numbered criteria, and the Stop hook.

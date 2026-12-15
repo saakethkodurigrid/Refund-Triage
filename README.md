@@ -58,8 +58,9 @@ git checkout main                # back to the finished version
 Things that look scary but are normal:
 - Git says **"You are in 'detached HEAD' state"** when you check out a tag. That just means
   you're looking at a snapshot. Nothing is broken.
-- **The docs in your folder change with the step**, so at `step-0` you see step 0's walkthrough.
-  Keep the [walkthrough on GitHub](https://github.com/saakethkodurigrid/Refund-Triage/blob/main/docs/WALKTHROUGH.md)
+- **The docs in your folder change with the step.** Each tag carries the docs as they were back
+  then: an older README and walkthrough (before `step-9-audit`: no "Start here", no glossary,
+  different test counts). Ignore those and follow the copy on `main`: keep the [walkthrough on GitHub](https://github.com/saakethkodurigrid/Refund-Triage/blob/main/docs/WALKTHROUGH.md)
   open in your browser while you switch.
 - **Git won't switch because you changed files?** Run `git stash` to put your changes aside, then
   switch. (`git stash pop` brings them back.) To throw them away: `git checkout -- .`
@@ -74,7 +75,7 @@ Things that look scary but are normal:
 | `step-2-notes` | 2 · Notes | `AGENTS.md`, `CLAUDE.md`, folder notes, a path rule | [§2](docs/WALKTHROUGH.md#step-2-notes-for-the-agent) |
 | `step-3-plan` | 3 · Plan | `PLAN.md`, `docs/contract.md` | [§3](docs/WALKTHROUGH.md#step-3-plan-first) |
 | `step-4-checks` | 4 · Checks | Real code, tests per criterion, `CHECKLIST.md`, `scripts/check_checklist.py` | [§4](docs/WALKTHROUGH.md#step-4-checks) |
-| `step-5-guarantees` | 5 · Guarantees | `.claude/settings.json`, four hooks | [§5](docs/WALKTHROUGH.md#step-5-guarantees) and **[HOOKS.md](docs/HOOKS.md)** |
+| `step-5-guarantees` | 5 · Guarantees | `.claude/settings.json`, four hooks (three scripts + one `cat` command) | [§5](docs/WALKTHROUGH.md#step-5-guarantees) and **[HOOKS.md](docs/HOOKS.md)** |
 | `step-6-review` | 6 · Review | `spec-reviewer` subagent, `REVIEW.md`, two fixes | [§6](docs/WALKTHROUGH.md#step-6-fresh-review) |
 | `step-7-skills` | 7 · Skills | Three skills in `.claude/skills/` | [§7](docs/WALKTHROUGH.md#step-7-skills) and **[SKILLS.md](docs/SKILLS.md)** |
 | `step-8-safe` | 8 · Tidy & safe | `PROGRESS.md`, security rules | [§8](docs/WALKTHROUGH.md#step-8-tidy-and-safe) |
@@ -85,8 +86,9 @@ Things that look scary but are normal:
 1. **Read it (20 min).** Walk the tags in order with `git diff`. Read the walkthrough section for each.
 2. **Replay it (60–90 min).** Start your own branch from step 0
    (`git switch -c my-replay step-0-just-prompt`) and redo each step yourself with your agent,
-   using the prompts in the walkthrough. Compare your files with the tag, e.g.
-   `git diff step-1-spec -- SPEC.md`.
+   using the prompts in the walkthrough. **Stay on your branch:** skip the `git checkout step-…`
+   line at the top of each walkthrough section (it would take you off your branch to the finished
+   answer). Instead, compare your files with the tag, e.g. `git diff step-1-spec -- SPEC.md`.
 3. **Do the exercise (30 min).** A new client brief in [docs/EXERCISE.md](docs/EXERCISE.md): spec,
    checklist and one tested slice, on your own.
 
