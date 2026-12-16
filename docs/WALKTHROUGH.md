@@ -64,7 +64,7 @@ Anything else: "I don't know yet". That becomes an open question.
 Your spec won't match the repo's word for word; the numbers should. Claude writes yours over the
 repo's `SPEC.md`, so `git diff SPEC.md` shows exactly how they differ. Before you check out
 step 2, put yours aside with `git stash` or throw it away with `git checkout -- .`, or git
-carries it into the next steps (see the README's "Things that look scary but are normal").
+carries it into the next steps (see "How to do one step" in the README).
 The same goes for every step's "Do". Then read `SPEC.md` and check:
 - **Assumptions** are your guesses, written down to confirm with the client.
 - **Acceptance criteria** are numbered (`AC-1`…) and each one is testable: a script could say pass or fail.
