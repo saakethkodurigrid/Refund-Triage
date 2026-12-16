@@ -3,6 +3,13 @@
 Short notes so the next chat (or the next engineer) can pick up without the old conversation.
 Newest first.
 
+- 16 Dec · Third dry run, with live Claude Code and Codex sessions. Step-2 Check now looks for
+  "Loaded tests/CLAUDE.md" in the chat (/context doesn't list it). README: trust-prompt keys,
+  /exit and /clear, learners never push here, Codex symlink and its limits. Walkthrough notes
+  for step-2 notes naming later files, AC-4 at its tag, 4a replay-only, step-6 extra gaps,
+  disable-model-invocation isn't a lock, step-9 diff limited to lesson files. Hooks: stop_gate
+  says when pytest isn't installed; format_after_edit reports any ruff failure (exit 1). Starter
+  kit .gitignore covers .venv and caches. Glossary extended. No GitHub setting changed.
 - 15 Dec · Second beginner dry run. Starter kit now ships a .gitignore (.env, LOCK_TESTS) and a
   quoted relative rsync path; exercise starts next to refund-triage. Walkthrough: step-2 check
   names a file that exists at the tag, "Do" at a tag must be stashed before moving on, CI wording.

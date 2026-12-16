@@ -75,6 +75,8 @@ Criteria use the EARS pattern: `WHEN … the API SHALL …`, `IF … THEN the AP
 See `.claude/skills/writing-client-specs/references/ears-patterns.md` (from step 7).
 
 **Check:** every criterion contains a value a test can assert (an amount, a status code, a reason code, a time).
+The repo's own AC-4 fails this at this tag: "convert it to USD" names no value. The version on
+`main` adds one; see it with `git diff step-1-spec main -- SPEC.md`.
 
 ---
 
@@ -98,9 +100,16 @@ See `.claude/skills/writing-client-specs/references/ears-patterns.md` (from step
    the first time Claude works in that folder. `.claude/rules/models.md` loads only when Claude
    touches `app/models.py` (its `paths:` filter).
 
-**Check:** in Claude Code run `/context` and look under *Memory files*: CLAUDE.md is listed.
-Then ask Claude to read `tests/test_main.py` (the only test file at this tag) and run `/context` again: `tests/CLAUDE.md` is
-now listed too. (Opening the file in your own editor doesn't count; Claude has to read it.)
+The notes at this tag were written for the finished project, so they name files that later
+steps add (`tests/test_triage.py`, `app/fx.py`, `app/gateway.py`, `scripts/check_checklist.py`…).
+Claude may point out they're missing. That's expected here.
+
+**Check:** in Claude Code run `/context`: under *Memory files* it counts the files loaded at
+the start (CLAUDE.md and the AGENTS.md it imports). Then ask Claude to read `tests/test_main.py`
+(the only test file at this tag). Under that Read in the chat you'll see
+`⎿ Loaded tests/CLAUDE.md`: the folder notes loaded when Claude touched the folder. (`/context`
+won't add it to its list. Opening the file in your own editor doesn't count; Claude has to
+read it.)
 
 ---
 
@@ -129,7 +138,8 @@ to save it as `PLAN.md`. Then build **one plan step per chat**.
 `git checkout step-4-checks` · files: `tests/test_triage.py`, `tests/test_latency.py`,
 `CHECKLIST.md`, `scripts/check_checklist.py`, `app/`
 
-**4a · Ask for tests first** (new chat):
+**4a · Ask for tests first** (new chat). At this tag the tests already exist, so just read
+them; run this prompt in replay mode, where they don't exist yet:
 
 ```
 Write failing tests for AC-1, AC-2 and AC-3 in SPEC.md.
@@ -195,7 +205,8 @@ This repo has:
 2. Lock the tests once you've reviewed them: `touch .claude/LOCK_TESTS`. Ask Claude to edit a
    test. It's blocked, and told to fix the code instead.
 3. Break the code (`REVIEW_LIMIT_USD = 5000`) and ask Claude "are we done?". The Stop hook sends
-   it back with the failing test. Undo it with `git checkout -- app/`.
+   it back with the failing test, and Claude usually puts the limit back itself. If it
+   hasn't, undo it with `git checkout -- app/`.
 4. Unlock the tests before you move on: `rm .claude/LOCK_TESTS`. The lock file is ignored by
    git, so it stays put when you check out the next tag, and it would block the tests Claude
    writes in step 9.
@@ -220,7 +231,10 @@ Report gaps that affect correctness. Skip style.
 (`REVIEW.md` was made on a working branch, where "review this branch" worked. You're on a tag,
 so the reviewer's default comparison with `main` finds nothing. That's why the prompt names
 the starting point.) At this tag the fixes are already in, so expect
-the reviewer to confirm that the two gaps below are closed.
+the reviewer to confirm that the two gaps below are closed. It may also report new gaps, for
+example that the 2 s limit applies to each phase of a call rather than the whole call, or that
+no test checks the real Orders client. Those are real, and step 9 deals with them. Expect a few
+approval prompts while it runs `git diff` and the tests; approve them.
 
 The reviewer runs in its own context and hasn't seen the reasoning behind the code. In this repo
 it found two real gaps (see `REVIEW.md`): GBP had no test, and the Orders client retried 3 times
@@ -239,7 +253,11 @@ Three skills:
 - `writing-client-specs`: turns a brief into SPEC.md. Shows progressive disclosure: SKILL.md is
   short; `references/` and `scripts/check_spec.py` load only when a step needs them.
 - `running-checks`: runs every check and reports evidence.
-- `release`: manual only (`disable-model-invocation: true`), so it runs only when you type `/release`.
+- `release`: manual only (`disable-model-invocation: true`), so Claude never starts it on its
+  own; you start it by typing `/release`. That's all the field does. If you *ask* Claude to
+  release, it can still read SKILL.md and follow the steps by hand. The real guards for
+  side effects are deny rules and the approval prompts. Don't run `/release` here: it tags and
+  pushes, and this repo isn't yours to push to.
 
 **Do:** read **[SKILLS.md](SKILLS.md)**, then type `/skills` to see them, and try:
 
@@ -270,7 +288,8 @@ Afterwards, delete the practice spec: `rm SPEC-late-credits.md`.
 - Read what you approve. After the twentieth "yes" you're not reviewing anymore.
 - Text from tickets, web pages and client documents can contain instructions aimed at the
   agent. Treat it as data.
-- Client code and data only go into tools the client and Grid Dynamics have approved.
+- Client code and data only go into tools the client and Grid Dynamics (see the
+  [glossary](GLOSSARY.md)) have approved.
 
 ---
 
@@ -323,6 +342,8 @@ list). Only Dana can decide those, so they wait in SPEC.md, not in code.
 pull request, every push to `main`, and once a week. That covers every agent and every person, and it catches a new library
 release that breaks the repo. See the Actions tab on GitHub.
 
-**Check:** `git diff step-8-safe step-9-audit --stat`. Then set `ORDERS_TIMEOUT_SECONDS = 10`
+**Check:** `git diff step-8-safe step-9-audit --stat -- app tests SPEC.md CHECKLIST.md .github`
+(the lesson's files: code, tests, spec, evidence, CI. The full diff also has a docs rewrite and
+small settings changes). Then set `ORDERS_TIMEOUT_SECONDS = 10`
 in `app/orders_client.py`, run `uv run pytest -q`, and see `test_ac6_real_client_one_call_with_2s_timeout`
 fail. Undo with `git checkout -- app/`.

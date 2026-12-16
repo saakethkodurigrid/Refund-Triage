@@ -25,7 +25,7 @@ Skills load in three stages (**progressive disclosure**):
 3. **Only if a step needs it:** files in `references/`; scripts in `scripts/` are run, and only
    their output enters context.
 
-So you can install dozens of skills and pay for each one only when it's used.
+So you can install dozens of skills, and each one takes up context only when it's used.
 
 ## Create a skill in five steps
 
@@ -68,7 +68,7 @@ check. If it didn't trigger, improve the description, not the body.
 
 | Field | Effect |
 |---|---|
-| `disable-model-invocation: true` | Only you can start it, by typing `/name`. Use for anything with side effects: release, deploy, sending messages |
+| `disable-model-invocation: true` | Claude never starts it on its own; you start it by typing `/name`. Use for anything with side effects: release, deploy, sending messages. It isn't a lock: if you *ask* Claude to do the task, it can still read SKILL.md and follow it by hand. The real guard for side effects is deny rules and approval prompts |
 | `user-invocable: false` | Hidden from the `/` menu; only Claude uses it |
 | `allowed-tools` | Tools the skill may use without asking, e.g. `Bash(uv run pytest *)` |
 | `context: fork` | Runs the skill in a subagent with its own context |
@@ -88,8 +88,12 @@ check. If it didn't trigger, improve the description, not the body.
 | `~/.claude/skills/` | You, every project |
 | A plugin | Shared across teams |
 
-Skills follow the open Agent Skills format, so the same folder works in other agents:
-OpenCode reads `.claude/skills/` too; Codex reads `.agents/skills/` (copy or symlink).
+Skills follow the open Agent Skills format, so the same folder mostly works in other agents.
+OpenCode reads `.claude/skills/` too. Codex reads `.agents/skills/`; link it with
+`mkdir -p .agents && ln -s ../.claude/skills .agents/skills` (`git status` then shows
+`?? .agents/`; that's expected). Two things are Claude Code only:
+`disable-model-invocation` (Codex will use a manual-only skill on its own) and
+`${CLAUDE_SKILL_DIR}` (empty elsewhere, so script commands need the real path).
 
 ## Skill or something else?
 
