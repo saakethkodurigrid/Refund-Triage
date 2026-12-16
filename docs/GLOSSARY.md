@@ -1,6 +1,6 @@
 # Glossary
 
-The terms this repo uses, in one or two plain lines. Missing one? It's a gap in the docs: tell us. In order of the steps where you first meet it.
+The terms this repo uses, in one or two plain lines. Missing one? It's a gap in the docs: tell your trainer. In order of the steps where you first meet it.
 
 ## Working with a coding agent
 
@@ -31,8 +31,9 @@ The terms this repo uses, in one or two plain lines. Missing one? It's a gap in 
 |---|---|
 | **AGENTS.md** | A short file of project facts every agent reads: commands, conventions, traps. |
 | **CLAUDE.md** | The same idea, for Claude Code. Here it just imports AGENTS.md (`@AGENTS.md`) plus a few Claude-only lines. |
-| **Folder notes** | A CLAUDE.md inside a folder (e.g. `tests/CLAUDE.md`). Loads only when the agent works in that folder. |
+| **Folder notes** | A CLAUDE.md inside a folder (e.g. `tests/CLAUDE.md`). Loads only when the agent works in that folder; the chat then shows `⎿ Loaded tests/CLAUDE.md`. |
 | **Path rule** | A file in `.claude/rules/` that loads only when the agent touches matching files. |
+| **Model call / gateway / provider SDK** | A *model call* is the code asking an AI model for an answer. A *provider SDK* is a model company's library for making those calls. A *gateway* is the one module all model calls must go through (here `app/gateway.py`), so keys, logging and limits live in one place. |
 
 ## Step 3 · Plan
 
@@ -93,7 +94,8 @@ The terms this repo uses, in one or two plain lines. Missing one? It's a gap in 
 | Term | Meaning |
 |---|---|
 | **Mutation testing** | Break the code on purpose and check a test fails. If none fails, the tests weren't checking that. |
-| **CI** | Continuous integration: a server (here GitHub Actions) runs the same checks on every change. |
+| **CI** | Continuous integration: a server (here GitHub Actions) runs the same checks on every pull request and every push to `main`. |
+| **Required check** | A CI job that branch protection says must pass before a pull request can merge. |
 
 ## Tools and code words
 
@@ -101,6 +103,7 @@ The terms this repo uses, in one or two plain lines. Missing one? It's a gap in 
 |---|---|
 | **git tag** | A named snapshot of the repo. Each step here is one (`git checkout step-4-checks`). |
 | **uv** | A tool that installs a Python project's dependencies and runs its commands (`uv sync`, `uv run …`). |
+| **uv.lock** | The exact package versions `uv sync` installed, written by uv. Leave it alone in this repo. |
 | **pytest / mypy / ruff** | Python's test runner / type checker / linter and formatter. |
 | **FastAPI** | The Python web framework the service is written in. You don't need to know it for the lessons. |
 | **p95** | 95th-percentile response time: 95% of requests are at least this fast. |
@@ -115,6 +118,7 @@ The terms this repo uses, in one or two plain lines. Missing one? It's a gap in 
 | **Symlink** | A file that points to another file, like a shortcut. |
 | **Frontmatter** | The block between `---` lines at the top of a Markdown file, holding settings such as a skill's `name` and `description`. |
 | **FDE** | Forward-deployed engineer: an engineer who works directly with a client's team on their problem. |
+| **Grid Dynamics** | The company that runs this FDE session. Its approved-tools rules apply alongside the client's. |
 | **SDLC** | Software development life cycle: spec, plan, build, test, review, release. |
 | **Triage** | Sorting incoming items by what should happen next. Here: approve a refund automatically, or send it to a person. |
 | **API / endpoint** | An API is a way for programs to talk to a service. An endpoint is one address in it, e.g. `POST /triage` or `GET /health` (which just answers "I'm up"). |
@@ -137,7 +141,8 @@ The terms this repo uses, in one or two plain lines. Missing one? It's a gap in 
 | **Tool / tool name** | An action the agent can take. Claude Code's tools have names such as `Read`, `Edit`, `Write`, `MultiEdit` (several edits to one file) and `Bash` (run a shell command). Hooks match on these names. |
 | **Matcher** | The part of a hook's settings that says which tools it applies to, e.g. `"matcher": "Edit\|Write\|MultiEdit"`. It's a regex. |
 | **`$CLAUDE_PROJECT_DIR`** | A variable Claude Code sets to your project's folder, so a hook command finds its script whatever folder Claude is in. |
-| **`/context`** | Shows what's in the context right now. Its *Memory files* list shows which CLAUDE.md and AGENTS.md files are loaded. |
+| **`/context`** | Shows what's in the context right now. Its *Memory files* entry counts the CLAUDE.md and AGENTS.md files loaded at the start. |
+| **Fork (a session)** | Start a new session that copies an existing one's conversation so far, then goes its own way. `SessionStart` hooks can match it with `fork`. |
 | **Memory files** | Claude Code's name for the instruction files it loads automatically: CLAUDE.md files and what they import. |
 | **`/code-review`** | A built-in command that reviews your current changes for bugs. |
 | **`/sandbox`** | Turns on Claude Code's sandbox, which limits what files and network the agent's shell commands can reach. |
@@ -158,4 +163,6 @@ The terms this repo uses, in one or two plain lines. Missing one? It's a gap in 
 | **Pull request (PR)** | A request, on GitHub, to merge your branch into `main`. Others review it and CI runs on it first. |
 | **Branch protection** | A GitHub setting that stops changes reaching `main` unless, for example, CI passes and someone approved. |
 | **Force-push** | `git push --force`: overwrites the shared history on the server. It can destroy other people's work, so this repo denies it. `--force-with-lease` is a safer form (it refuses if someone else pushed in the meantime), but this repo's deny rule blocks it too. |
+| **`.gitignore` / gitignored** | A file listing paths git should ignore. A *gitignored* file never shows in `git status` and is never committed, e.g. `.env`. |
+| **`??` in `git status`** | `git status --short` marks a file git has never been told about (untracked) with `??`, and a changed file with `M`. |
 | **Git pre-commit hook** | A script *git* runs before each commit. Not the same thing as a Claude Code hook, which Claude Code runs around the agent's actions. |

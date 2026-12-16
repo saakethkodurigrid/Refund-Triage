@@ -7,5 +7,11 @@
 CLAUDE.local.md
 .claude/settings.local.json
 
+# Python: installed packages and caches
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+
 # The test lock from the hooks (protect_files.py). Ignored so it doesn't make git status dirty.
 .claude/LOCK_TESTS

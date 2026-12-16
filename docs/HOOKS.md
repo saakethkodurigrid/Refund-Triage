@@ -155,8 +155,9 @@ and build against them in the next chat. The agent can't make tests pass by chan
 
 ### PostToolUse · `format_after_edit.py`: housekeeping after every edit
 Runs `ruff format` on any edited `.py` file. It never exits 2: formatting is never a reason to
-block. If neither ruff nor uv is installed it exits 1, so you see "Not formatted" while the edit
-still goes ahead.
+block. If the file can't be formatted it exits 1, so you see "Not formatted" and the reason
+while the edit still goes ahead. Usual reasons: ruff isn't installed in the project (fix:
+`uv add --dev ruff`), or the file has a syntax error.
 
 ### Stop · `stop_gate.py`: no "done" without proof
 When Claude tries to finish:
@@ -190,12 +191,14 @@ is added back into context right after compaction. Keep `ALWAYS.md` to four or f
 ```python
 import json, re, sys
 cmd = (json.load(sys.stdin).get("tool_input") or {}).get("command", "")
+# rm -rf on /, ~ or . deletes everything there; DROP TABLE is SQL that deletes a database table.
 if re.search(r"\brm\s+-rf\s+(/|~|\.)(\s|$)", cmd) or "DROP TABLE" in cmd.upper():
     print(f"Blocked dangerous command: {cmd}", file=sys.stderr)
     sys.exit(2)
 ```
 
-**Get notified when Claude needs you** (Notification, no matcher):
+**Get notified when Claude needs you** (Notification, no matcher). On macOS (`osascript` is
+the Mac's built-in scripting tool):
 
 ```json
 "Notification": [{ "hooks": [{ "type": "command",
@@ -250,5 +253,6 @@ uv run pytest -q && uv run python scripts/check_checklist.py
 ```
 
 and the same two commands as a required CI job on every pull request. This repo's is
-[.github/workflows/ci.yml](../.github/workflows/ci.yml); make it a required check in the
-branch protection rules so a red run blocks the merge.
+[.github/workflows/ci.yml](../.github/workflows/ci.yml); in your own project, make it a required check in the
+branch protection rules so a red run blocks the merge. (This training repo skips that: learners
+only clone it, they never push to it.)

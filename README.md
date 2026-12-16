@@ -26,6 +26,9 @@ and the lessons are in the files around it.
 
 Codex or OpenCode work for most steps too. The hooks part (step 5) is Claude Code only.
 
+This repo is for learning, not for contributing: you clone it and work locally, and you never
+push to it. Your own project starts from the [starter kit](starter-kit/README.md).
+
 **2. Get the repo and check it works:**
 
 ```bash
@@ -35,9 +38,15 @@ uv run pytest -q          # should end with: 20 passed
 claude                    # start Claude Code here (or: codex / opencode)
 ```
 
-The first time, Claude Code asks whether you trust this folder. Saying yes lets the repo's hooks
-run: small Python scripts in `.claude/hooks/` that Claude Code starts on its own (step 5 and
-[HOOKS.md](docs/HOOKS.md) explain them). In any repo you clone, read the hooks before you say yes.
+The first time, Claude Code asks whether you trust this folder. The highlighted choice is
+"No, exit", so pressing Enter straight away quits. Press ↓ to pick "Yes, I trust this folder",
+then Enter. Saying yes lets the repo's hooks run: small Python scripts in `.claude/hooks/` that
+Claude Code starts on its own (step 5 and [HOOKS.md](docs/HOOKS.md) explain them). In any repo
+you clone, read the hooks before you say yes.
+
+**While Claude Code is running**, the terminal belongs to it. To run git commands, either type
+`/exit` to leave Claude Code (run `claude` again afterwards), or open a second terminal window
+in the same folder. A **new chat** means `/clear` inside Claude Code, or `/exit` and `claude`.
 
 **3. Learn the words (5 min):** [docs/GLOSSARY.md](docs/GLOSSARY.md) explains spec, acceptance
 criterion, hook, skill, subagent and the rest in one line each.
@@ -82,6 +91,12 @@ Things that look scary but are normal:
   then switch. (`git stash pop` brings the changes back.)
 - **`git status` shows `?? uv.lock` at steps 0–8.** `uv sync` writes that file, and those tags
   don't list it in `.gitignore` yet (step 9 does). Leave it alone; git carries it across checkouts.
+  Claude may suggest committing it: say no. Because of it, `git status` is never clean at those
+  tags, so the Stop hook (steps 5–8) always runs its checks. They pass, so Claude still stops.
+- **Leftover `__pycache__/` folders** stay behind when you switch tags. Git ignores them and
+  they're harmless, but Claude may mention them or mistake them for missing files.
+- **Older tags' AGENTS.md says `python scripts/…`.** On a Mac there's often no `python`; use
+  `uv run python` (or `python3`) instead.
 - **Steps 0–4 have no hooks**, so Claude behaves differently there. That's the point: compare.
 - **Steps 0–8 print "1 warning"** after the tests. It's a notice from a library, not part of any
   lesson. Ignore it.
@@ -142,8 +157,13 @@ it wasn't" moments.
 
 ## Using Codex or OpenCode
 
-- Both read `AGENTS.md`. OpenCode also reads `.claude/skills/`; Codex reads skills from `.agents/skills/`
-  (copy or symlink the folders).
+- Both read `AGENTS.md`. OpenCode also reads `.claude/skills/`. Codex reads skills from
+  `.agents/skills/`, so link the folder: `mkdir -p .agents && ln -s ../.claude/skills .agents/skills`.
+  (`git status` then shows `?? .agents/` too; leave it. The skills exist from `step-7-skills` on.)
+- Two skill features are Claude Code only. `disable-model-invocation: true` doesn't stop Codex
+  from using a skill on its own (it lists `release` as usable), and `${CLAUDE_SKILL_DIR}` is
+  empty in Codex, so a skill's script commands need the real path, e.g.
+  `.claude/skills/writing-client-specs/scripts/check_spec.py`.
 - Hooks and `.claude/settings.json` are Claude Code features. With another agent, get the same
   guarantee from a git pre-commit hook or a CI job that runs `uv run pytest -q` and
   `uv run python scripts/check_checklist.py`. This repo's CI job is

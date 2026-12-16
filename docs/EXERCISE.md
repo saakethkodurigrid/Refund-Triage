@@ -34,15 +34,19 @@ A new client, a new brief. Use what's in this repo; don't copy its code.
 3. **One slice (12 min).** Pick two criteria. Tests first (red), then code (green). Break the code
    on purpose once to prove one test catches it. If you build it in Python and the folder has
    no Python project yet, set one up first:
-   `uv init --bare && uv add --dev pytest` (creates `pyproject.toml` and installs pytest).
-4. **Gate (5 min).** Turn on the Stop hook: paste the `"Stop"` block back into
+   `uv init --bare && uv add --dev pytest ruff` (creates `pyproject.toml` and installs pytest,
+   plus ruff for the format hook).
+4. **Gate (5 min).** This needs step 3's passing tests: without them the gate stops at "pytest
+   isn't installed" or "no tests found yet" and never reaches the checklist. Turn on the Stop hook: paste the `"Stop"` block back into
    `.claude/settings.json`, with its comma, just before `"SessionStart"` (check it with
    `python3 -m json.tool .claude/settings.json`). If your
    tests don't run with `uv run pytest`, change the command in `.claude/hooks/stop_gate.py`
    first. **Don't commit yet:** the gate only checks when something in the folder has changed
    (`git status` isn't clean). With everything committed it assumes Claude was only answering a
    question and lets it stop ([HOOKS.md §3](HOOKS.md#3-the-four-hooks-in-this-repo)).
-   Then ask the agent "are we done?" with one row still open. Watch it get sent back.
+   Then ask the agent "are we done?" with one row still open. Watch it get sent back with the
+   open rows. Claude will then start working on those rows on its own: press **Esc** once
+   you've seen it sent back, unless you want it to carry on.
 
 ## Bring to the next session
 
