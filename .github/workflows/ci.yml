@@ -1,4 +1,4 @@
-# The same checks as the Stop hook, enforced on every push and pull request.
+# The same checks as the Stop hook, enforced on every pull request and every push to main.
 # Works whichever agent (or human) wrote the change. See docs/HOOKS.md §6.
 name: CI
 

@@ -21,7 +21,7 @@ What most people do:
 Build me a refund triage API for Northwind returns
 ```
 
-Look at `app/main.py` and `tests/test_main.py`. It runs and "all tests pass". Now read what
+Look at `app/main.py` and `tests/test_main.py`. Run `uv run pytest -q`: "all tests pass". Now read what
 the client actually wanted. The email is vague ("big ones should get a human look"); the exact
 rules came out of the interview and are in the spec from a later tag:
 `git show step-1-spec:SPEC.md`. Then ask of the step-0 code: does it send a $620 refund to a
@@ -61,7 +61,11 @@ What she isn't sure of. If Claude asks, say "probably, but let me check" so thes
 > - Whether "before the January sale" means production by 2 January, at up to 10,000 requests a day.
 
 Anything else: "I don't know yet". That becomes an open question.
-Your spec won't match the repo's word for word; the numbers should. Then read `SPEC.md` and check:
+Your spec won't match the repo's word for word; the numbers should. Claude writes yours over the
+repo's `SPEC.md`, so `git diff SPEC.md` shows exactly how they differ. Before you check out
+step 2, put yours aside with `git stash` or throw it away with `git checkout -- .`, or git
+carries it into the next steps (see "How to do one step" in the README).
+The same goes for every step's "Do". Then read `SPEC.md` and check:
 - **Assumptions** are your guesses, written down to confirm with the client.
 - **Acceptance criteria** are numbered (`AC-1`…) and each one is testable: a script could say pass or fail.
 - **Out of scope** is explicit.
@@ -95,7 +99,7 @@ See `.claude/skills/writing-client-specs/references/ears-patterns.md` (from step
    touches `app/models.py` (its `paths:` filter).
 
 **Check:** in Claude Code run `/context` and look under *Memory files*: CLAUDE.md is listed.
-Then ask Claude to read `tests/test_triage.py` and run `/context` again: `tests/CLAUDE.md` is
+Then ask Claude to read `tests/test_main.py` (the only test file at this tag) and run `/context` again: `tests/CLAUDE.md` is
 now listed too. (Opening the file in your own editor doesn't count; Claude has to read it.)
 
 ---
@@ -181,7 +185,7 @@ This repo has:
 | What | Where | Effect |
 |---|---|---|
 | Deny rules | `permissions.deny` | Never read or edit `.env`; never force-push |
-| PreToolUse hook | `protect_files.py` | Blocks `.env` edits always, and `tests/` edits while `.claude/LOCK_TESTS` exists |
+| PreToolUse hook | `protect_files.py` | Blocks `.env` edits always, and `tests/` edits while `.claude/LOCK_TESTS` exists. (The tags carry an older version: it also blocks `.env.example`, and blocks `.env.*` only in the project root. The version on `main` is the one HOOKS.md describes.) |
 | PostToolUse hook | `format_after_edit.py` | Formats every edited Python file |
 | Stop hook | `stop_gate.py` | When Claude tries to finish: tests must pass and the checklist must be complete |
 | SessionStart (compact) | `cat .claude/ALWAYS.md` | Puts key rules back after compaction |
@@ -213,8 +217,9 @@ Use the spec-reviewer subagent to review the changes since step-5-guarantees
 Report gaps that affect correctness. Skip style.
 ```
 
-(You're on a tag, not a branch, so "review this branch" would compare the tag with `main` and
-find nothing. Name the starting point instead.) At this tag the fixes are already in, so expect
+(`REVIEW.md` was made on a working branch, where "review this branch" worked. You're on a tag,
+so the reviewer's default comparison with `main` finds nothing. That's why the prompt names
+the starting point.) At this tag the fixes are already in, so expect
 the reviewer to confirm that the two gaps below are closed.
 
 The reviewer runs in its own context and hasn't seen the reasoning behind the code. In this repo
@@ -314,8 +319,8 @@ That's where Q3–Q5 came from: what happens when Orders or the FX feed is down 
 zero or negative amounts (today: auto-approved) and invalid input (a 422 the contract doesn't
 list). Only Dana can decide those, so they wait in SPEC.md, not in code.
 
-**CI:** `.github/workflows/ci.yml` runs the same checks as the Stop hook on GitHub, for every
-change and once a week. That covers every agent and every person, and it catches a new library
+**CI:** `.github/workflows/ci.yml` runs the same checks as the Stop hook on GitHub, on every
+pull request, every push to `main`, and once a week. That covers every agent and every person, and it catches a new library
 release that breaks the repo. See the Actions tab on GitHub.
 
 **Check:** `git diff step-8-safe step-9-audit --stat`. Then set `ORDERS_TIMEOUT_SECONDS = 10`

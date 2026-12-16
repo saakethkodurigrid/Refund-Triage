@@ -35,11 +35,15 @@ uv run pytest -q          # should end with: 20 passed
 claude                    # start Claude Code here (or: codex / opencode)
 ```
 
+The first time, Claude Code asks whether you trust this folder. Saying yes lets the repo's hooks
+run: small Python scripts in `.claude/hooks/` that Claude Code starts on its own (step 5 and
+[HOOKS.md](docs/HOOKS.md) explain them). In any repo you clone, read the hooks before you say yes.
+
 **3. Learn the words (5 min):** [docs/GLOSSARY.md](docs/GLOSSARY.md) explains spec, acceptance
 criterion, hook, skill, subagent and the rest in one line each.
 
 **4. Go through the steps in order**, Step 0 to Step 9, with the
-[walkthrough](docs/WALKTHROUGH.md). Start a **new chat for each step**.
+[walkthrough](docs/WALKTHROUGH.md). Follow "How to do one step" below for each one.
 
 **5. Then do the [exercise](docs/EXERCISE.md)**: a new brief, on your own, with the
 [starter kit](starter-kit/README.md).
@@ -55,15 +59,29 @@ git diff step-3-plan step-4-checks --stat   # see what a step added
 git checkout main                # back to the finished version
 ```
 
+**How to do one step:**
+1. `git checkout <tag>`, e.g. `git checkout step-1-spec`.
+2. Read that step's section in the [walkthrough on GitHub](https://github.com/saakethkodurigrid/Refund-Triage/blob/main/docs/WALKTHROUGH.md).
+   Keep it open in your browser: the copy in your folder is the old one saved with the tag.
+3. Start a **new chat** and do the step's **Do**.
+4. Run the step's **Check**, if it has one (steps 1–5 and 9 do).
+5. Clear your changes before the next step: `git stash` (keeps them aside) or
+   `git checkout -- .` (throws them away). Otherwise git silently carries your edits to
+   SPEC.md, CLAUDE.md and the rest into the next tag. To keep building on your own work
+   instead, use replay mode (below).
+
+When you've done step 9, `git checkout main`.
+
 Things that look scary but are normal:
 - Git says **"You are in 'detached HEAD' state"** when you check out a tag. That just means
   you're looking at a snapshot. Nothing is broken.
-- **The docs in your folder change with the step.** Each tag carries the docs as they were back
-  then: an older README and walkthrough (before `step-9-audit`: no "Start here", no glossary,
-  different test counts). Ignore those and follow the copy on `main`: keep the [walkthrough on GitHub](https://github.com/saakethkodurigrid/Refund-Triage/blob/main/docs/WALKTHROUGH.md)
-  open in your browser while you switch.
-- **Git won't switch because you changed files?** Run `git stash` to put your changes aside, then
-  switch. (`git stash pop` brings them back.) To throw them away: `git checkout -- .`
+- **The README and walkthrough in your folder look different at a tag.** Each tag carries the
+  docs as they were back then (before `step-9-audit`: no "Start here", no glossary, different
+  test counts). That's why step 2 above says to read them on GitHub.
+- **Git won't switch because you changed files?** You skipped step 5 above. Run `git stash`,
+  then switch. (`git stash pop` brings the changes back.)
+- **`git status` shows `?? uv.lock` at steps 0–8.** `uv sync` writes that file, and those tags
+  don't list it in `.gitignore` yet (step 9 does). Leave it alone; git carries it across checkouts.
 - **Steps 0–4 have no hooks**, so Claude behaves differently there. That's the point: compare.
 - **Steps 0–8 print "1 warning"** after the tests. It's a notice from a library, not part of any
   lesson. Ignore it.
@@ -111,7 +129,7 @@ legacy/              old code that's still live. Don't copy it.
 .claude/rules/          a rule that loads only for app/models.py
 .claude/agents/         the spec-reviewer subagent
 .claude/skills/         writing-client-specs, running-checks, release
-.github/workflows/ci.yml   the same checks on every push and PR, whichever agent wrote the code
+.github/workflows/ci.yml   the same checks on every PR and push to main, whichever agent wrote the code
 starter-kit/         templates to copy into your own project
 docs/                walkthrough, glossary, hooks guide, skills guide, exercise
 ```

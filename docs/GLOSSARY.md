@@ -1,6 +1,6 @@
 # Glossary
 
-Every term this repo uses, in one or two plain lines. In order of the steps where you first meet it.
+The terms this repo uses, in one or two plain lines. Missing one? It's a gap in the docs: tell us. In order of the steps where you first meet it.
 
 ## Working with a coding agent
 
@@ -116,6 +116,19 @@ Every term this repo uses, in one or two plain lines. In order of the steps wher
 | **Frontmatter** | The block between `---` lines at the top of a Markdown file, holding settings such as a skill's `name` and `description`. |
 | **FDE** | Forward-deployed engineer: an engineer who works directly with a client's team on their problem. |
 | **SDLC** | Software development life cycle: spec, plan, build, test, review, release. |
+| **Triage** | Sorting incoming items by what should happen next. Here: approve a refund automatically, or send it to a person. |
+| **API / endpoint** | An API is a way for programs to talk to a service. An endpoint is one address in it, e.g. `POST /triage` or `GET /health` (which just answers "I'm up"). |
+| **JSON** | The text format programs use to send data, e.g. `{"order_id": "A1", "amount": 620}`. Hooks receive one JSON object, the *payload*, describing the tool call. |
+| **Contract tests** | Tests that check the requests and responses still match `docs/contract.md`. |
+| **Environment variable (env var)** | A named setting the shell passes to programs, e.g. `ORDERS_API_URL`. `.env` holds them for this project. |
+| **`.venv/`** | The folder where `uv sync` installs this project's Python packages. Never edit it; delete it and rerun `uv sync` if it breaks. |
+| **Exit code / `$?`** | Every command ends with a number: 0 = success, anything else = a problem. `echo $?` prints the last one. |
+| **`-q`** | "Quiet": a flag that makes a command print less, e.g. `pytest -q`. |
+| **cwd** | Current working directory: the folder a command runs in. |
+| **`chmod +x`** | Marks a file as a program you're allowed to run. |
+| **Redis** | A popular database server. In step 3 it's an example of something the agent added that nobody asked for. |
+| **Runbook** | Step-by-step instructions for an operational task, e.g. a release. |
+| **Cursor** | Another AI code editor that reads AGENTS.md. |
 
 ## Claude Code words
 
@@ -130,14 +143,19 @@ Every term this repo uses, in one or two plain lines. In order of the steps wher
 | **`/sandbox`** | Turns on Claude Code's sandbox, which limits what files and network the agent's shell commands can reach. |
 | **MCP / `/mcp`** | Model Context Protocol: a standard way to plug outside tools and data (a database, a ticket system) into an agent. `/mcp` lists the ones connected. |
 | **Plugin** | A bundle of skills, hooks, subagents and commands you can install into Claude Code in one go. |
+| **`/init`** | Asks Claude to read the repo and draft a CLAUDE.md. You then cut it down (step 2). |
+| **`${CLAUDE_SKILL_DIR}`** | A variable Claude Code sets to the skill's own folder, so a skill can run its scripts from anywhere. |
 | **Agent Skills format** | The open folder layout for skills (`SKILL.md` plus optional `references/` and `scripts/`) that several coding agents understand. |
 
 ## Git words
 
 | Term | Meaning |
 |---|---|
+| **Commit** | A saved snapshot of your changes, with a message: `git add -A && git commit -m "…"`. |
+| **HEAD** | Git's name for "where you are now": the commit or tag you have checked out. |
+| **`A...B` (three dots)** | In `git diff A...B`: the changes made on B since it split off from A. `git diff step-5-guarantees...HEAD` = what changed since step 5. |
 | **Branch** | A named line of work. `git switch -c my-branch` creates one and moves you onto it. A tag is a fixed snapshot; a branch moves as you commit. |
 | **Pull request (PR)** | A request, on GitHub, to merge your branch into `main`. Others review it and CI runs on it first. |
 | **Branch protection** | A GitHub setting that stops changes reaching `main` unless, for example, CI passes and someone approved. |
-| **Force-push** | `git push --force`: overwrites the shared history on the server. It can destroy other people's work, so this repo denies it. |
+| **Force-push** | `git push --force`: overwrites the shared history on the server. It can destroy other people's work, so this repo denies it. `--force-with-lease` is a safer form (it refuses if someone else pushed in the meantime), but this repo's deny rule blocks it too. |
 | **Git pre-commit hook** | A script *git* runs before each commit. Not the same thing as a Claude Code hook, which Claude Code runs around the agent's actions. |

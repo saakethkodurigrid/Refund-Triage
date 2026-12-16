@@ -35,8 +35,8 @@ try:
 except ValueError:
     sys.exit(0)  # outside the project: not this hook's business
 
-is_env = rel == ".env" or rel.endswith("/.env") or rel.startswith(".env.")
-if is_env and rel != ".env.example":
+name = rel.rsplit("/", 1)[-1]  # the file name, in any folder
+if name == ".env" or (name.startswith(".env.") and name != ".env.example"):
     print(f"Blocked: {rel} holds secrets and is never edited by an agent.", file=sys.stderr)
     sys.exit(2)
 

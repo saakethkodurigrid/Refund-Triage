@@ -1,6 +1,6 @@
 ---
 name: release
-description: Cut a release of refund-triage. Bumps the version, writes the changelog and tags it so CI deploys.
+description: Cut a release of refund-triage. Bumps the version, writes the changelog and tags it. (This repo's CI has no deploy job; in a real project the tag would trigger one.)
 disable-model-invocation: true
 ---
 Follow these steps exactly, in order. Stop and ask the user if any step fails.
