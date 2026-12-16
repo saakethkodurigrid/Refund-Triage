@@ -64,7 +64,7 @@ git checkout main                # back to the finished version
 2. Read that step's section in the [walkthrough on GitHub](https://github.com/saakethkodurigrid/Refund-Triage/blob/main/docs/WALKTHROUGH.md).
    Keep it open in your browser: the copy in your folder is the old one saved with the tag.
 3. Start a **new chat** and do the step's **Do**.
-4. Run the step's **Check** (step 0 has none: it ends with a lesson).
+4. Run the step's **Check**, if it has one (steps 1–5 and 9 do).
 5. Clear your changes before the next step: `git stash` (keeps them aside) or
    `git checkout -- .` (throws them away). Otherwise git silently carries your edits to
    SPEC.md, CLAUDE.md and the rest into the next tag. To keep building on your own work
