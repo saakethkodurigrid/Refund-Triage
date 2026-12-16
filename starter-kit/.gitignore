@@ -1,0 +1,11 @@
+# Secrets: never committed. .env.example (setting names only) is.
+.env
+.env.*
+!.env.example
+
+# Personal Claude Code files
+CLAUDE.local.md
+.claude/settings.local.json
+
+# The test lock from the hooks (protect_files.py). Ignored so it doesn't make git status dirty.
+.claude/LOCK_TESTS

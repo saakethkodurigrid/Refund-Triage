@@ -145,7 +145,7 @@ Three are Python scripts in `.claude/hooks/`. The fourth is a one-line `cat` com
 straight into `.claude/settings.json`.
 
 ### PreToolUse · `protect_files.py`: block before it happens
-- Always blocks edits to `.env` and `.env.*` files (such as `.env.local`). `.env.example` is
+- Always blocks edits to `.env` and `.env.*` files (such as `.env.local`), in any folder. `.env.example` is
   allowed: it lists the setting names, not the secrets.
 - Blocks edits under `tests/` while `.claude/LOCK_TESTS` exists.
 

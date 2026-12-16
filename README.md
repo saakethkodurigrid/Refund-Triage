@@ -35,6 +35,10 @@ uv run pytest -q          # should end with: 20 passed
 claude                    # start Claude Code here (or: codex / opencode)
 ```
 
+The first time, Claude Code asks whether you trust this folder. Saying yes lets the repo's hooks
+run: small Python scripts in `.claude/hooks/` that Claude Code starts on its own (step 5 and
+[HOOKS.md](docs/HOOKS.md) explain them). In any repo you clone, read the hooks before you say yes.
+
 **3. Learn the words (5 min):** [docs/GLOSSARY.md](docs/GLOSSARY.md) explains spec, acceptance
 criterion, hook, skill, subagent and the rest in one line each.
 
@@ -64,6 +68,12 @@ Things that look scary but are normal:
   open in your browser while you switch.
 - **Git won't switch because you changed files?** Run `git stash` to put your changes aside, then
   switch. (`git stash pop` brings them back.) To throw them away: `git checkout -- .`
+- **`git status` shows `?? uv.lock` at steps 0–8.** `uv sync` writes that file, and those tags
+  don't list it in `.gitignore` yet (step 9 does). Leave it alone; git carries it across checkouts.
+- **Doing a step's "Do" at a tag changes the repo's own files** (SPEC.md, CLAUDE.md, PLAN.md…),
+  and git carries your changes into the next tag without a word. Before you check out the next
+  step, run `git stash` (keeps your work aside) or `git checkout -- .` (throws it away). To keep
+  building on your own work, use replay mode (below).
 - **Steps 0–4 have no hooks**, so Claude behaves differently there. That's the point: compare.
 - **Steps 0–8 print "1 warning"** after the tests. It's a notice from a library, not part of any
   lesson. Ignore it.

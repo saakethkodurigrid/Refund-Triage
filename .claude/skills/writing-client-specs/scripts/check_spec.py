@@ -16,7 +16,9 @@ REQUIRED = [
     "Acceptance criteria",
     "Open questions",
 ]
-VAGUE = ["properly", "quickly", "user-friendly", "robust", "handle", "support", "fast"]
+VAGUE = ["properly", "quickly", "user-friendly", "robust", "fast"]
+# Vague only as verbs ("SHALL support X", "supports X"), not as nouns ("customer support").
+VAGUE_VERBS = ["handle", "support"]
 
 text = Path(sys.argv[1] if len(sys.argv) > 1 else "SPEC.md").read_text()
 problems = []
@@ -50,6 +52,13 @@ for ac_id, body in criteria:
     for word in VAGUE:
         if re.search(rf"\b{word}\b", body, flags=re.I):
             problems.append(f"{ac_id}: '{word}' can't be tested. Replace it with a value.")
+    for word in VAGUE_VERBS:
+        as_verb = (
+            rf"\bSHALL\s+(?:(?:NOT|also|correctly|gracefully|be\s+able\s+to)\s+)*{word}\b"
+            rf"|\band\s+{word}\b|\b{word}(?:s|d|ed|ing)\b"
+        )
+        if re.search(as_verb, body, flags=re.I):
+            problems.append(f"{ac_id}: '{word}' can't be tested. Say exactly what happens.")
 
 if problems:
     print("SPEC check failed:")

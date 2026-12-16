@@ -3,6 +3,11 @@
 Short notes so the next chat (or the next engineer) can pick up without the old conversation.
 Newest first.
 
+- 15 Dec · Second beginner dry run. Starter kit now ships a .gitignore (.env, LOCK_TESTS) and a
+  quoted relative rsync path; exercise starts next to refund-triage. Walkthrough: step-2 check
+  names a file that exists at the tag, "Do" at a tag must be stashed before moving on, CI wording.
+  README: trust prompt, uv.lock note. spec-reviewer takes a named range. protect_files blocks
+  .env.* in any folder; check_spec flags support/handle only as verbs. Glossary extended.
 - 15 Dec · Fixed a beginner dry run's findings. Docs: Stop-gate and comma advice in the exercise
   and starter kit, replay mode stays on its branch, Dana's interview answers in step 1, LOCK_TESTS
   undo in step 5, step-6 review diff and step-7 brief made runnable, glossary extended. Hooks and

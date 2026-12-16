@@ -17,8 +17,11 @@ A new client, a new brief. Use what's in this repo; don't copy its code.
 
 ## What to do
 
-1. **Spec (10 min).** New folder, new git repo (`mkdir late-credits && cd late-credits && git init`).
-   Copy the starter kit in with the commands in [starter-kit/README.md](../starter-kit/README.md).
+1. **Spec (10 min).** New folder, new git repo, next to `refund-triage` and not inside it.
+   If your terminal is still in `refund-triage`, step out first:
+   `cd .. && mkdir late-credits && cd late-credits && git init`.
+   Copy the starter kit in with the commands in [starter-kit/README.md](../starter-kit/README.md)
+   (the path there, `"../refund-triage/starter-kit/"`, works as is from `late-credits`).
    Then open `.claude/settings.json` and cut the `"Stop"` block out: everything from
    `"Stop": [` down to the `],` that closes it, **comma included**. Keep it in a scratch file.
    Check the file still parses with `python3 -m json.tool .claude/settings.json` (it prints the

@@ -6,11 +6,16 @@ Everything here is generic: nothing in it is about refunds.
 ## Copy it in (safely)
 
 Run this from your project's folder. It never overwrites a file you already have, and it
-leaves this README behind.
+leaves this README behind. The example assumes your project sits next to `refund-triage`
+(both in the same parent folder). If it doesn't, use the full path to `refund-triage/starter-kit/`
+instead, **in double quotes** in case a folder name has a space (`pwd` inside `refund-triage`
+prints its path).
+
+Check first that your terminal is inside your project, not inside `refund-triage`: `pwd`
+should end with your project's folder name.
 
 ```bash
-cd /path/to/your-project
-rsync -a --ignore-existing --exclude README.md /path/to/refund-triage/starter-kit/ ./
+rsync -a --ignore-existing --exclude README.md "../refund-triage/starter-kit/" ./
 
 mv -n AGENTS.template.md AGENTS.md
 mv -n CLAUDE.template.md CLAUDE.md
@@ -24,8 +29,10 @@ ls | grep template     # prints nothing = all good; a name here = you already ha
   similar, and `mv -n` left yours alone. Copy across the parts you want by hand, then delete
   the template.
 - **You already had `.claude/settings.json`?** `rsync` skipped it. Open
-  `/path/to/refund-triage/starter-kit/.claude/settings.json` and merge its `"permissions"` and
+  `../refund-triage/starter-kit/.claude/settings.json` and merge its `"permissions"` and
   `"hooks"` blocks into yours by hand.
+- **You already had a `.gitignore`?** `rsync` skipped that too. Add the lines from
+  `../refund-triage/starter-kit/.gitignore` to yours, so `.env` is never committed.
 - **On Windows** without `rsync`: use Git Bash or WSL, or copy the files in Explorer and skip
   any that already exist.
 
@@ -38,6 +45,7 @@ ls | grep template     # prints nothing = all good; a name here = you already ha
 | `SPEC.md` | Fill it from the client brief, or let the `writing-client-specs` skill interview you |
 | `CHECKLIST.md` | One row per acceptance criterion |
 | `PROGRESS.md` | One line per finished chat: what was done, what was decided, what's next |
+| `.gitignore` | Keeps `.env` secrets and the test lock out of git. Add your own build folders |
 | `scripts/check_checklist.py` | Works as is if your rows start with `| AC-` |
 | `.claude/settings.json` | Deny rules and the four hooks: three scripts plus one `cat` command (see below before you start) |
 | `.claude/hooks/` | `protect_files.py`, `format_after_edit.py`, `stop_gate.py`. Read [../docs/HOOKS.md](../docs/HOOKS.md) first |

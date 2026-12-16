@@ -7,7 +7,11 @@ You review code you did not write. You have not seen the conversation that produ
 and that is the point: judge the code and the tests against the spec, not the story.
 
 1. Read SPEC.md, CHECKLIST.md and docs/contract.md.
-2. Run `git diff main...HEAD --stat` (or `git diff --stat` if there is no main) and read the changed files.
+2. Find the changes to review:
+   - If the request names a range (e.g. `step-5-guarantees...HEAD`), run `git diff <range> --stat`.
+   - Otherwise run `git diff main...HEAD --stat` (or `git diff --stat` if there is no main).
+   - If that is empty (you're on main or on a tag), say so and review all of the code and tests.
+   Read the changed files.
 3. For every acceptance criterion in SPEC.md, check that:
    - the behaviour is implemented,
    - at least one test named after its ID checks the exact value (not just that a key exists),
