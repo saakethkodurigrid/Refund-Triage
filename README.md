@@ -121,7 +121,7 @@ legacy/              old code that's still live. Don't copy it.
 .claude/rules/          a rule that loads only for app/models.py
 .claude/agents/         the spec-reviewer subagent
 .claude/skills/         writing-client-specs, running-checks, release
-.github/workflows/ci.yml   the same checks on every push and PR, whichever agent wrote the code
+.github/workflows/ci.yml   the same checks on every PR and push to main, whichever agent wrote the code
 starter-kit/         templates to copy into your own project
 docs/                walkthrough, glossary, hooks guide, skills guide, exercise
 ```
